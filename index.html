@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Reception Costing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Premium pass, after Anthropic's frontend-design skill; the Arista AI brand is the brief and wins.
+   TOKENS  paper #FFFFFF · ink #1F2430 · slate #5B6270 · hairline #ECE6F5 · Singapore orchid #A621F2 (accent) · Tyrian purple #66023C (editable figures, small text, margin console) · pale purple #B19CD9 (soft fills)
+   TYPE    Poppins only. Display 600 tight; figures 300 large with tabular numerals; body 400; no all-caps labels
+   LAYOUT  left-aligned, generous rhythm (8px grid), hairline structure instead of boxed cards; radius 10 inputs, 16 panels, pill tabs
+   BOLD    one moment: the dark margin console on the Margin tab. Everything else stays quiet
+   MOTION  only in response to input: changed figures glow purple then settle. Reduced motion respected */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121318);--ink:light-dark(#1F2430,#F1EEEA);--ink2:light-dark(#5B6270,#ADB1BB);--mute:light-dark(#858A95,#878B96);
+--rule:light-dark(#ECE6F5,#2C2A36);--rule2:light-dark(#DCD3EC,#3D3A4A);--zone:light-dark(#F8F5FD,#1A1820);--peach:light-dark(#E6DDF5,#3E2350);
+--or:#A621F2;--or2:light-dark(#66023C,#D9B8FF);--orbig:light-dark(#A621F2,#C77DFF);
+--cost:light-dark(#B19CD9,#5A4A7A);--prof:light-dark(#A621F2,#C77DFF);
+--shadow:light-dark(0 1px 2px rgba(31,36,48,.04),0 1px 2px rgba(0,0,0,.4))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Poppins,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+::selection{background:var(--peach)}
+.wrap{max-width:1200px;margin:0 auto}
+
+/* brand bar */
+.top{padding:20px max(4vw,16px) 0}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:16px;border-bottom:2px solid var(--or)}
+.brand b{font-size:19px;font-weight:700;letter-spacing:-.01em}.brand b i{font-style:normal;color:var(--orbig)}
+.brand small{display:block;font-size:10.5px;letter-spacing:.14em;color:var(--ink2);font-weight:500;margin-top:1px}
+.tag{font-size:13px;color:var(--ink2)}
+
+/* title */
+.hero{padding:clamp(32px,5vw,56px) max(4vw,16px) 0}
+.kick{display:none}
+h1,h2,.big{font-family:Poppins,sans-serif}
+h1{font-size:clamp(30px,4.4vw,52px);font-weight:600;letter-spacing:-.035em;line-height:1.05;margin:0;max-width:18ch}
+.sub{margin:14px 0 28px;color:var(--ink2);font-size:16px;font-weight:300;max-width:60ch}
+.sub b{color:var(--or2);font-weight:600}
+
+/* tabs */
+nav{display:flex;gap:28px;overflow-x:auto;overflow-y:hidden;box-shadow:inset 0 -1px var(--rule)}
+nav a{flex:none;color:var(--ink2);text-decoration:none;padding:12px 0;font-weight:500;font-size:15px;min-height:48px;display:flex;align-items:center;border-bottom:2px solid transparent;transition:color .2s}
+nav a:hover{color:var(--ink)}
+nav a[aria-current=page]{color:var(--ink);border-bottom-color:var(--or);font-weight:600}
+nav a:focus-visible{outline:2px solid var(--or);outline-offset:2px;border-radius:4px}
+
+main{padding:clamp(32px,4vw,56px) max(4vw,16px) 56px}
+section[hidden]{display:none}
+h2{font-size:clamp(24px,2.6vw,32px);font-weight:600;letter-spacing:-.025em;line-height:1.15;margin:0 0 8px}
+.lead{color:var(--ink2);margin:0 0 28px;max-width:68ch;font-weight:300;font-size:15.5px}
+
+/* input panels */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:24px;align-items:start}
+.panel{background:var(--bg);border:1px solid var(--rule);border-radius:16px;padding:22px 26px 10px;box-shadow:var(--shadow)}
+.panel h3{margin:0 0 6px;font-size:16px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+#in-pkg,#in-lc,#in-ap{grid-template-columns:minmax(0,1fr)}
+#in-pkg .panel,#in-ap .panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));column-gap:48px}
+#in-pkg .panel h3,#in-ap .panel h3{grid-column:1/-1}
+#in-pkg .in:last-child,#in-ap .in:last-child{border-bottom:1px solid var(--rule)}
+#in-lc{max-width:600px}
+.in{display:grid;grid-template-columns:minmax(0,1fr) 12em;gap:2px 16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--rule)}
+.in:last-child{border-bottom:0}
+.in label{font-size:14.5px;font-weight:500}
+.in small{grid-column:1;color:var(--mute);font-size:12.5px;line-height:1.4}
+.in .box{grid-row:span 2;display:flex;align-items:center;border:1px solid var(--rule2);border-radius:10px;background:var(--bg);transition:border-color .2s,box-shadow .2s}
+.in .box:hover{border-color:var(--ink2)}
+.in .box:focus-within{border-color:var(--or);box-shadow:0 0 0 3px light-dark(rgba(166,33,242,.16),rgba(199,125,255,.22))}
+.in input{flex:1 1 0;width:0;font:600 16px Poppins,sans-serif;font-variant-numeric:tabular-nums;color:var(--or2);border:0;background:transparent;padding:9px 10px 9px 14px;text-align:right;min-height:42px}
+.in .u{flex:none;min-width:6.6em;padding:0 12px 0 10px;margin-left:auto;align-self:stretch;display:flex;align-items:center;border-left:1px solid var(--rule);color:var(--mute);font-size:12.5px;white-space:nowrap}
+.in input:focus{outline:none}
+.in label{grid-column:1}
+
+/* actions */
+.bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:-8px 0 28px}
+button{font:500 14px Poppins,sans-serif;border:1px solid var(--ink);color:var(--ink);background:transparent;border-radius:999px;padding:10px 22px;min-height:44px;cursor:pointer;transition:background .2s,color .2s}
+button:hover{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:2px solid var(--or);outline-offset:3px}
+.note{font-size:13px;color:var(--mute)}
+.scen{border-left:2px solid var(--or);padding:2px 0 2px 16px;margin:4px 0 36px}.scen b{color:var(--ink);font-weight:600}
+
+/* figures strip (replaces boxed cards) */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin:0 0 40px;border-top:1px solid var(--ink)}
+.card{padding:20px 24px 4px 0;position:relative}
+.card+.card{padding-left:24px;border-left:1px solid var(--rule)}
+.card .big{font-size:clamp(32px,3.6vw,46px);font-weight:300;letter-spacing:-.04em;line-height:1.05;white-space:nowrap;color:var(--ink);font-variant-numeric:tabular-nums;margin-bottom:8px}
+.card span{display:block;color:var(--ink2);font-size:13.5px;line-height:1.5;max-width:30ch}
+.card:first-child .big{color:var(--orbig)}
+
+/* tables */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:11px 14px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th:first-child,td:first-child{padding-left:0}
+th{font-size:13px;color:var(--ink2);font-weight:500;border-bottom:1px solid var(--ink);padding-top:0}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.h{color:var(--mute);font-size:13px}
+tbody tr:not(.g):hover td{background:var(--zone)}
+tr.g td{font-weight:600;color:var(--or2);font-size:13.5px;padding-top:28px;padding-bottom:8px;border-bottom:1px solid var(--rule2)}
+tr.t td{font-weight:600;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);font-size:15.5px}
+tr.t td.n{color:var(--ink)}
+tr.k td{font-weight:600}
+
+/* margin console: the one bold element */
+.slider{background:#66023C;color:#FBF2F7;border:1px solid var(--rule);border-radius:20px;padding:28px 32px;margin-bottom:40px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 40px;align-items:center}
+.slider label{font-weight:500;font-size:15px;color:#E6CFDC}
+.slider .big{font-size:clamp(56px,8vw,96px);font-weight:300;letter-spacing:-.05em;line-height:1;color:#FFFFFF;grid-row:span 2;font-variant-numeric:tabular-nums}
+.slider .ticks{color:#D6B3C6}
+input[type=range]{width:100%;height:44px;accent-color:#B19CD9;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid #B19CD9;outline-offset:4px;border-radius:4px}
+.ticks{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);margin-top:-6px;font-variant-numeric:tabular-nums}
+
+.bars{display:grid;gap:16px;margin:12px 0 40px}
+.brow{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) 8em;gap:16px;align-items:center;font-size:14px}
+.brow .n{font-weight:600;font-size:15px}
+.track{height:10px;display:flex;border-radius:999px;overflow:hidden;background:var(--zone)}
+.track i{display:block;height:100%;transition:width .4s cubic-bezier(.2,.7,.2,1)}
+.legend{display:flex;gap:20px;font-size:13px;color:var(--ink2);margin-bottom:8px}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:999px;vertical-align:0;margin-right:7px}
+
+/* footer */
+footer{padding:0 max(4vw,16px) 32px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;border-top:1px solid var(--rule);padding-top:18px;font-size:12.5px;color:var(--mute)}
+footer b{color:var(--ink);font-weight:600}
+
+/* motion: changed figures glow, then settle */
+@keyframes settle{from{color:var(--orbig)}}
+.upd{animation:settle 1.1s cubic-bezier(.2,.7,.2,1)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* cost maps */
+.cm-h{font-size:18px;font-weight:600;letter-spacing:-.01em;margin:44px 0 4px}
+.cm-sub{color:var(--ink2);font-weight:300;font-size:14.5px;margin:0 0 16px;max-width:68ch}
+.hm-scale{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.hm-scale i{display:block;width:min(320px,50vw);height:10px;border-radius:999px}
+.hm-scale small{flex-basis:100%;color:var(--mute);font-size:12.5px}
+table.hm{border-collapse:separate;border-spacing:3px;width:100%;table-layout:fixed;font-size:13.5px;margin-left:-3px}
+table.hm th,table.hm td{border:0;padding:0}
+table.hm th{font-size:12.5px;color:var(--ink2);font-weight:500;text-align:center;padding:4px 2px 6px}
+table.hm th[scope=row],table.hm th.corner{text-align:left;white-space:nowrap;width:6.5em;padding:0 8px 0 0;vertical-align:middle}
+table.hm td{text-align:center;padding:14px 4px;border-radius:6px;font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap}
+table.hm td.x{background:var(--zone);color:var(--mute)}
+tbody tr:hover td.x{background:var(--zone)}
+.hm .c{display:none}
+.hm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:28px 36px}
+.hm-grid figure{margin:0}
+.hm-grid figcaption{font-weight:600;font-size:14.5px;margin:0 0 6px}
+/* 3D view */
+.s3d{margin:0;position:relative;max-width:920px}
+#s3d{width:100%;height:auto;display:block;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+#s3d.grab{cursor:grabbing}
+#s3d:focus-visible{outline:2px solid var(--or);outline-offset:4px;border-radius:12px}#s3d:focus:not(:focus-visible){outline:none}
+#s3d text{fill:var(--ink2);font:13px Poppins,sans-serif;font-variant-numeric:tabular-nums}
+#s3d text.t{fill:var(--ink);font-weight:500;font-size:13.5px}
+#s3d text.e{font-weight:600;font-size:12.5px}
+#s3d .fl{stroke:var(--rule2);stroke-width:1}
+#s3d .wl{stroke:var(--rule);stroke-width:1}
+#s3d .ax{stroke:var(--ink2);stroke-width:1}
+#s3d .q{stroke:light-dark(rgba(255,255,255,.75),rgba(18,19,24,.6));stroke-width:.8;stroke-linejoin:round}
+#s3d .v{stroke:light-dark(#fff,#121318);stroke-width:1;cursor:pointer}
+#s3d .v:hover,#s3d .v.on{stroke:var(--ink);stroke-width:2}
+.tip{position:absolute;left:0;top:0;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12.5px;line-height:1.4;padding:7px 11px;border-radius:8px;white-space:nowrap;transform:translate(-50%,calc(-100% - 12px));opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s}
+.tip.on{opacity:1;visibility:visible}
+.tip b{font-weight:600}
+.s3d-key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--ink2);margin:0 0 4px}
+.s3d-key span{white-space:nowrap}
+.s3d-key b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.cap{font-size:12.5px;line-height:1.55;color:var(--ink2);margin:8px 0 0;max-width:70ch}
+.cap b{color:var(--ink);font-weight:600}
+.card .d{display:none}
+@media(max-width:600px){
+ .hm .f{display:none}.hm .c{display:inline}
+ table.hm{font-size:11.5px;border-spacing:2px;margin-left:-2px}
+ table.hm td{padding:11px 1px;border-radius:4px}
+ table.hm th{font-size:11.5px}
+ table.hm th[scope=row],table.hm th.corner{width:3.6em;padding-right:4px}
+ .cm-h{margin-top:36px}
+ #s3d text{font-size:20px}#s3d text.t{font-size:20px}#s3d text.e{font-size:19px}#s3d text.fa{display:none}
+ body{font-size:14.5px}
+ .tag{display:none}
+ .hero{padding-top:28px}
+ h1{font-size:30px}.sub{font-size:14.5px;margin:10px 0 20px}
+ nav{flex-wrap:wrap;overflow:visible;gap:6px;box-shadow:none}
+ nav a{flex:1 1 auto;justify-content:center;border:1px solid var(--rule2);border-radius:999px;padding:6px 14px;font-size:13.5px;min-height:40px}
+ nav a[aria-current=page]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+ html{scroll-padding-top:16px}
+ main{padding-top:28px}
+ h2{font-size:24px}
+ .lead{font-size:14.5px;margin-bottom:22px}
+ .panel{padding:16px 16px 4px;border-radius:14px}
+ .in{grid-template-columns:minmax(0,1fr);gap:4px;padding:12px 0}
+ .in small{grid-row:2}
+ .in .box{grid-row:3;margin-top:6px}
+ .in input{text-align:left}
+ #in-pkg .panel,#in-ap .panel{column-gap:0}
+ .bar{margin-top:0}
+ .bar button{flex:1 1 100%}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:32px}
+ .card,.card+.card{padding:14px 12px 10px 0;border-left:0}
+ .card:nth-child(even){padding-left:14px;border-left:1px solid var(--rule)}
+ .card:nth-child(n+3){border-top:1px solid var(--rule)}
+ .card .big{font-size:24px;margin-bottom:4px}
+ .card span{font-size:12.5px}
+ .card .d{display:block;font-size:12px;color:var(--mute);margin-top:4px}
+ table{font-size:13px}th,td{padding:8px 6px}th{font-size:12px}
+ tr.g td{padding-top:20px}
+ td.h,th.h,tr.desc{display:none}
+ .slider{grid-template-columns:minmax(0,1fr);padding:20px;border-radius:16px}.slider .big{grid-row:auto;font-size:64px}
+ .brow{grid-template-columns:minmax(0,1fr) 6.5em;font-size:13px;gap:6px 10px}.brow>span:first-child{grid-column:1/-1}
+ .legend{flex-wrap:wrap;gap:6px 16px}
+ .scroll{margin:0 -16px;padding:0 16px}
+ .scroll tr:not(.g)>:first-child{position:sticky;left:-16px;background:var(--bg);z-index:1;min-width:8.5em;max-width:10em;box-shadow:1px 0 0 var(--rule)}
+ .scroll .gs{position:sticky;left:-12px;display:inline-block}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<div class="brand"><b>Arista <i>AI</i></b><small>AI CONSULTANCY · NAGPUR, INDIA</small></div>
+<span class="tag">Internal costing tool</span>
+</div></header>
+<div class="hero"><div class="wrap">
+<h1>What the AI Reception Assistant costs us</h1>
+<p class="sub">One hotel, in INR, before GST. Change any <b>purple figure</b> and every tab updates.</p>
+<nav id="tabs" aria-label="Tabs">
+<a href="#assumptions">Assumptions</a><a href="#ai-cost">AI Cost</a><a href="#lifecycle">Lifecycle</a><a href="#ai-packages">AI packages</a><a href="#margin">Margin</a><a href="#cost-maps">Cost Maps</a>
+</nav>
+</div></div>
+
+<main><div class="wrap">
+
+<section id="assumptions">
+<h2>Assumptions</h2>
+<p class="lead">AI rates and fixed costs used on every tab. Hotel and call volumes are on the AI Cost tab; the lifecycle length is on the Lifecycle tab. Edits are kept in this browser; Reset brings back all agreed values.</p>
+<div class="bar"><button id="reset" type="button">Reset to agreed values</button><span class="note" id="saved"></span></div>
+<div class="grid" id="in-assump"></div>
+</section>
+
+<section id="ai-cost" hidden>
+<h2>AI Cost: monthly running cost</h2>
+<p class="lead">Running cost to Arista per month for the two scenarios. Setup, testing and maintenance are on the Lifecycle tab.</p>
+<div class="grid" id="in-pkg" style="margin-bottom:22px"></div>
+<p class="lead scen" id="scenNote"></p>
+<div class="cards" id="pkgCards"></div>
+<div class="scroll"><table id="pkgTable"></table></div>
+</section>
+
+<section id="lifecycle" hidden>
+<h2>Lifecycle cost</h2>
+<p class="lead" id="lcLead"></p>
+<div class="grid" id="in-lc" style="margin-bottom:22px"></div>
+<div class="cards" id="lcCards"></div>
+<div class="scroll"><table id="lcTable"></table></div>
+</section>
+
+<section id="ai-packages" hidden>
+<h2>AI packages</h2>
+<p class="lead">Four ways to sell the service, each with its own hotel and call inputs below. AI rates and fixed costs come from the Assumptions tab. AI minutes are priced at the Sarvam conversation rate.</p>
+<div class="grid" id="in-ap" style="margin-bottom:22px"></div>
+<div class="cards" id="apCards"></div>
+<div class="scroll"><table id="apTable"></table></div>
+</section>
+
+<section id="margin" hidden>
+<h2>Margin and pricing</h2>
+<p class="lead">Price = full lifecycle cost ÷ (1 − margin). Profit = price − cost. Before GST.</p>
+<div class="slider">
+  <div><label for="m">Profit margin</label><input type="range" id="m" min="30" max="70" step="1" value="50" aria-describedby="mv"><div class="ticks"><span>30%</span><span>40%</span><span>50%</span><span>60%</span><span>70%</span></div></div>
+  <div class="big" id="mv">50%</div>
+</div>
+<div class="cards" id="rateCards"></div>
+<div class="legend"><span><b style="background:var(--cost)"></b>Cost</span><span><b style="background:var(--prof)"></b>Profit</span><span>monthly, per hotel</span></div>
+<div class="bars" id="bars"></div>
+<div class="scroll"><table id="mTable"></table></div>
+<h2 style="font-size:20px;margin-top:28px">Monthly price at each margin</h2>
+<div class="scroll"><table id="mSteps"></table></div>
+</section>
+
+<section id="cost-maps" hidden>
+<h2>Cost maps</h2>
+<p class="lead" id="cmLead"></p>
+<div class="hm-scale" id="hmScale"></div>
+<h3 class="cm-h">Scenario 1: listening only</h3>
+<p class="cm-sub">Reception answers every call, so missed calls don't change this cost.</p>
+<table class="hm" id="hm1"></table>
+<h3 class="cm-h">Scenario 2: AI answers missed calls</h3>
+<p class="cm-sub">One map per hotel size: calls per room per day across, missed calls per room per day down. A dash means more missed calls than calls.</p>
+<div class="hm-grid" id="hm2"></div>
+<h3 class="cm-h">Scenario 2 in 3D</h3>
+<p class="cm-sub">Every Scenario 2 combination in one view. Drag to turn it (on a phone, swipe sideways), use the arrow keys, or double-click to reset. Hover or tap a point for its exact cost.</p>
+<figure class="s3d">
+<div class="s3d-key" id="s3dKey"></div>
+<svg id="s3d" viewBox="0 0 720 540" tabindex="0" role="img" aria-label="3D chart of Scenario 2 monthly cost by rooms, calls per room per day and missed calls per room per day"></svg>
+<div class="tip" id="s3dTip" role="status"></div>
+<p class="cap"><b>Figure.</b> Average monthly lifecycle cost for one hotel in Scenario 2. Floor: rooms (50 to 250) and calls per room per day (1 to 5). Height: cost. Each coloured sheet is one level of missed calls per room per day; the 2 and 3 missed sheets start at 2 and 3 calls, because a room can't miss more calls than it gets.</p>
+</figure>
+</section>
+
+</div></main>
+<footer><div class="wrap"><span><b>Arista AI</b>, for internal use</span><span>arista-ai.net · admin@arista-ai.net</span></div></footer>
+
+<script>
+{
+const DEFAULT_VM=2;
+const DEF=[
+ {g:"Hotel and calls",to:"in-pkg",items:[
+  ["rooms","Rooms",50,"rooms","You"],
+  ["cpr","Calls per room per day",5,"calls","You"],
+  ["dur","Average call length",2,"min","You"],
+  ["days","Days per month",30,"days","Standard"],
+  ["miss","Calls per room per day the AI answers (Scenario 2)",2,"calls","You. Scenario 1 assumes reception answers every call"],
+  ["std","Share of AI minutes handled by standard answers",0,"%","You removed standard answers; set above 0 to bring them back"]]},
+ {g:"Hotel and calls for these packages",to:"in-ap",items:[
+  ["ap_rooms","Rooms",50,"rooms","Hotel size"],
+  ["ap_cpr","Calls per room per day",5,"calls","All calls"],
+  ["ap_dur","Average call length",2,"min","Per call"],
+  ["ap_days","Days per month",30,"days","Standard"],
+  ["ap_miss","Missed calls per room per day (Package 3)",2,"calls","These go to the AI; the rest go to reception"],
+  ["ap_share","Guests who choose the AI (Package 4)",60,"%","You: 60% of guests want to use the AI"],
+  ["ap_months","Months (to spread one-time costs)",12,"months","Contract period"]]},
+ {g:"Lifecycle length",to:"in-lc",items:[
+  ["months","Months in the lifecycle",12,"months","Contract period"]]},
+ {g:"AI rates",to:"in-assump",items:[
+  ["stt","Speech-to-text (Sarvam)",0.50,"₹/min","Sarvam API pricing"],
+  ["tin","Task extraction: input tokens per call",2000,"tokens","Prompt + transcript"],
+  ["tout","Task extraction: output tokens per call",200,"tokens","Structured task"],
+  ["pin","Language model input price (GPT-4.1-mini)",37.94,"₹/1M tok","OpenAI pricing in INR"],
+  ["pout","Language model output price (GPT-4.1-mini)",151.76,"₹/1M tok","OpenAI pricing in INR"],
+  ["match","Standard-answer matching",0.01,"₹/min","Only used if standard answers are above 0%"],
+  ["sar","Sarvam full AI conversation",3.50,"₹/min","Sarvam Voice Agents pay-as-you-go"],
+  ["buf","Safety buffer on usage costs",10,"%","Retries, longer calls, price changes"]]},
+ {g:"Fixed costs",to:"in-assump",items:[
+  ["tel","Phone lines and hardware",0,"₹/month","Provided by the hotel"],
+  ["srv","Server and storage",2500,"₹/month","E2E Networks, rounded up"],
+  ["setup","Setup: site survey + installation + PBX forwarding",5000,"₹ once","You"],
+  ["tai","Testing: AI (Scenario 2 only)",1000,"₹ once","You"],
+  ["tel2","Testing: electrical fixes",1000,"₹ once","You"],
+  ["mnt","Maintenance visit",1000,"₹/month","You: one visit a month"]]}
+];
+const KEY="arista-costing-v1";
+const defaults={};DEF.forEach(g=>g.items.forEach(i=>defaults[i[0]]=i[2]));
+let S={...defaults};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)S={...S,...s}}catch(e){}
+
+const $=id=>document.getElementById(id);
+const nf=new Intl.NumberFormat("en-IN",{maximumFractionDigits:0});
+const r0=n=>"₹"+nf.format(Math.round(n));
+const r2=n=>"₹"+n.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+const r3=n=>"₹"+n.toLocaleString("en-IN",{minimumFractionDigits:3,maximumFractionDigits:3});
+const n0=n=>nf.format(Math.round(n));
+const P=["1. Listening only","2. Listening + voice message","3. Listening + AI conversation"];
+const SHOW=[0,2]; // Package 2 hidden for now; add 1 back to show it
+const pick=c=>SHOW.map((i,k)=>({...c.pk[i],name:(k+1)+". "+P[i].replace(/^\d+\.\s*/,""),num:k+1}));
+const PH=()=>SHOW.map((i,k)=>"Scenario "+(k+1));
+
+["in-assump","in-pkg","in-lc","in-ap"].forEach(id=>$(id).innerHTML="");
+DEF.forEach(g=>{$(g.to).innerHTML+=`<div class="panel"><h3>${g.g}</h3>`+g.items.map(([k,l,,u,s])=>
+ `<div class="in"><label for="i-${k}">${l}</label><div class="box"><input id="i-${k}" data-k="${k}" type="number" inputmode="decimal" step="any" min="0"><span class="u">${u}</span></div><small>${s}</small></div>`).join("")+`</div>`});
+const fill=()=>document.querySelectorAll("input[data-k]").forEach(el=>el.value=S[el.dataset.k]);
+fill();
+
+function calc(){
+ const v=k=>Math.max(0,+S[k]||0);
+ const rooms=v("rooms"),cpr=v("cpr"),dur=v("dur")||1,days=v("days"),miss=Math.min(v("miss"),cpr),vm=(S.vm!==undefined?Math.max(0,+S.vm||0):DEFAULT_VM),std=Math.min(v("std"),100)/100,months=v("months")||1,buf=v("buf")/100;
+ const ext=(v("tin")*v("pin")+v("tout")*v("pout"))/1e6/dur;
+ const rL=v("stt")+ext,rStd=v("stt")+v("match"),rSar=v("sar")+ext;
+ const total=rooms*cpr*dur*days, ans=rooms*(cpr-miss)*dur*days, missCalls=rooms*miss*days, aiMin=missCalls*dur;
+ const calls=rooms*cpr*days;
+ const fixedM=v("tel")+v("srv");
+ const pk=[
+  {lis:total,vm:0,std:0,sar:0},
+  {lis:ans,vm:missCalls*vm,std:0,sar:0},
+  {lis:ans,vm:0,std:aiMin*std,sar:aiMin*(1-std)}];
+ pk.forEach((p,i)=>{
+  p.cLis=p.lis*rL;p.cVm=p.vm*rL;p.cStd=p.std*rStd;p.cSar=p.sar*rSar;
+  p.sub=p.cLis+p.cVm+p.cStd+p.cSar;p.buf=p.sub*buf;p.tel=v("tel");p.srv=v("srv");
+  p.run=p.sub+p.buf+fixedM;p.min=p.lis+p.vm+p.std+p.sar;
+  p.setup=v("setup");p.tE=v("tel2");p.tA=i===2?v("tai"):0;p.mnt=v("mnt")*months;p.runL=p.run*months;
+  p.life=p.setup+p.tE+p.tA+p.mnt+p.runL;p.avg=p.life/months;
+  p.perMinL=p.min?p.life/(p.min*months):0;p.prd=p.avg/(rooms*days||1);p.perCall=calls?p.run/calls:0;
+ });
+ // per-minute rates (used on the Margin tab)
+ const fixPerMin=total?(v("tel")+v("srv")+v("mnt"))/total+(v("setup")+v("tel2"))/(total*months):0;
+ const aiTest=aiMin?v("tai")/(aiMin*months):0;
+ const aiUse={stt:std*v("stt"),ext:(1-std)*ext,match:std*v("match"),sar:(1-std)*v("sar")};
+ const L={stt:v("stt"),ext,match:0,sar:0};
+ const build=(u,ai)=>{const sub=u.stt+u.ext+u.match+u.sar;return{...u,sub,buf:sub*buf,srv:total?v("srv")/total:0,tel:total?v("tel")/total:0,mnt:total?v("mnt")/total:0,setup:total?v("setup")/(total*months):0,tE:total?v("tel2")/(total*months):0,tA:ai?aiTest:0,get tot(){return this.sub+this.buf+this.srv+this.tel+this.mnt+this.setup+this.tE+this.tA}}};
+ const rate={L:build(L,false),A:build(aiUse,true)};
+ return{rooms,days,months,total,ans,missCalls,aiMin,calls,pk,rate,ext,rL,rStd,rSar,std};
+}
+
+const row=(cells,cls="")=>`<tr class="${cls}">${cells.map((c,i)=>i===0?`<td>${c}</td>`:(typeof c==="object"?`<td class="h">${c.h}</td>`:`<td class="n">${c}</td>`)).join("")}</tr>`;
+const grp=(t,n)=>`<tr class="g"><td colspan="${n}"><span class="gs">${t}</span></td></tr>`;
+const head=(cols)=>`<thead><tr>${cols.map((c,i)=>`<th class="${i===0?"":i===cols.length-1&&c==="How"?"h":"n"}">${c==="How"?"How it's calculated":c}</th>`).join("")}</tr></thead>`;
+
+function render(){
+ const c=calc(),p=pick(c);
+ // Scenario explanation (live from the inputs above)
+ {const cpr=Math.max(0,+S.cpr||0),miss=Math.min(Math.max(0,+S.miss||0),cpr);
+  $("scenNote").innerHTML=`<b>Scenario 1:</b> reception answers every call and the AI only listens, to create and delegate tasks. <b>Scenario 2:</b> the AI answers the calls reception misses; currently ${n0(miss)} of every ${n0(cpr)} calls per room per day are missed.`}
+ // Packages
+ $("pkgCards").innerHTML=p.map((x,i)=>`<div class="card"><div class="big">${r0(x.run)}</div><span>${x.name}: per month, ${r2(x.run/(c.rooms*c.days||1))} per room per day</span></div>`).join("");
+ $("pkgTable").innerHTML=head(["Line",...PH(),"How"])+"<tbody>"+
+  grp("Minutes per month",5)+
+  row(["Reception calls transcribed",...p.map(x=>n0(x.lis)),{h:"answered calls × call length"}])+
+  row(["Standard answers",...p.map(x=>n0(x.std)),{h:"AI minutes × standard share"}])+
+  row(["Sarvam conversations",...p.map(x=>n0(x.sar)),{h:"AI minutes × (1 − standard share)"}])+
+  grp("Cost per month",5)+
+  row(["Reception calls transcribed",...p.map(x=>r0(x.cLis)),{h:`minutes × ${r3(c.rL)}`}])+
+  row(["Standard answers",...p.map(x=>r0(x.cStd)),{h:`minutes × ${r3(c.rStd)}`}])+
+  row(["Sarvam conversations",...p.map(x=>r0(x.cSar)),{h:`minutes × ${r3(c.rSar)}`}])+
+  row(["Usage subtotal",...p.map(x=>r0(x.sub)),{h:""}],"k")+
+  row(["Safety buffer",...p.map(x=>r0(x.buf)),{h:"subtotal × buffer"}])+
+  row(["Phone lines and hardware",...p.map(x=>r0(x.tel)),{h:"provided by the hotel"}])+
+  row(["Server and storage",...p.map(x=>r0(x.srv)),{h:"fixed per month"}])+
+  row(["Total monthly running cost",...p.map(x=>r0(x.run)),{h:""}],"t")+
+  row(["Calls handled per month",...p.map(()=>n0(c.calls)),{h:"rooms × calls × days"}])+
+  row(["Cost per call",...p.map(x=>r2(x.perCall)),{h:"total ÷ calls"}])+
+  row(["Cost per minute",...p.map(x=>r2(x.min?x.run/x.min:0)),{h:"total ÷ call minutes per month"}])+
+  row(["Cost per room per day",...p.map(x=>r2(x.run/(c.rooms*c.days||1))),{h:"total ÷ rooms ÷ days"}])+"</tbody>";
+ // Lifecycle
+ $("lcLead").textContent=`One hotel over ${n0(c.months)} months: setup, testing, maintenance and AI cost. Arista team work is not costed.`;
+ $("lcCards").innerHTML=p.map((x,i)=>`<div class="card"><div class="big">${r0(x.life)}</div><span>${x.name}: ${n0(c.months)} months, ${r2(x.prd)} per room per day</span></div>`).join("");
+ $("lcTable").innerHTML=head(["Cost block",...PH(),"How"])+"<tbody>"+
+  grp("Setup cost",4)+
+  row(["Site survey, installation, PBX forwarding",...p.map(x=>r0(x.setup)),{h:"one-time"}],"k")+
+  grp("Testing cost",4)+
+  row(["Electrical fixes",...p.map(x=>r0(x.tE)),{h:"one-time"}])+
+  row(["AI testing",...p.map(x=>r0(x.tA)),{h:"one-time, Scenario 2 only"}])+
+  row(["Testing subtotal",...p.map(x=>r0(x.tE+x.tA)),{h:""}],"k")+
+  grp("Maintenance cost",4)+
+  row(["Maintenance visits",...p.map(x=>r0(x.mnt)),{h:`monthly visit × ${n0(c.months)} months`}],"k")+
+  grp("AI cost",4)+
+  row(["AI cost",...p.map(x=>r0(x.runL)),{h:`monthly AI cost (AI Cost tab) × ${n0(c.months)} months`}],"k")+
+  row(["Total lifecycle cost",...p.map(x=>r0(x.life)),{h:""}],"t")+
+  row(["Average cost per month",...p.map(x=>r0(x.avg)),{h:"total ÷ months"}],"k")+
+  row(["Average cost per room per day",...p.map(x=>r2(x.prd)),{h:"per month ÷ rooms ÷ days"}])+
+  row(["Cost per minute",...p.map(x=>r2(x.perMinL)),{h:"total ÷ (minutes per month × months)"}])+"</tbody>";
+ renderAP(c);
+ renderMargin(c);
+ renderMaps();
+ window.__c=c;
+}
+
+
+function renderAP(c){
+ const v=k=>Math.max(0,+S[k]||0);
+ const rooms=v("ap_rooms"),cpr=v("ap_cpr"),dur=v("ap_dur"),days=v("ap_days"),miss=Math.min(v("ap_miss"),cpr),share=Math.min(v("ap_share"),100)/100,months=v("ap_months")||1,buf=v("buf")/100;
+ const total=rooms*cpr*dur*days,calls=rooms*cpr*days;
+ const defs=[
+  ["1. Listening only","Reception answers every call; the AI listens and creates tasks",total,0],
+  ["2. All AI","The AI answers every call",0,total],
+  ["3. Missed calls to AI","Reception answers; only missed calls go to the AI",rooms*(cpr-miss)*dur*days,rooms*miss*dur*days],
+  ["4. Guest chooses AI","Guests who choose the AI talk to it; the rest go to reception",total*(1-share),total*share]];
+ const pk=defs.map(([name,desc,lis,ai])=>{
+  const use=lis*c.rL+ai*c.rSar,bufC=use*buf,fixedM=v("tel")+v("srv"),run=use+bufC+fixedM;
+  const setup=v("setup"),tE=v("tel2"),tA=ai>0?v("tai"):0,mnt=v("mnt")*months,runL=run*months,life=setup+tE+tA+mnt+runL,avg=life/months;
+  return{name,desc,lis,ai,use,bufC,fixedM,run,setup,tE,tA,mnt,runL,life,avg,perMin:total?avg/total:0,prd:avg/(rooms*days||1),perCall:calls?avg/calls:0}});
+ $("apCards").innerHTML=pk.map(x=>`<div class="card"><div class="big">${r2(x.perMin)}</div><span>${x.name}: cost per minute, ${r0(x.avg)} per month</span><small class="d">${x.desc}</small></div>`).join("");
+ const H=pk.map(x=>"Package "+x.name.split(".")[0]);
+ $("apTable").innerHTML=head(["Line",...H,"How"])+"<tbody>"+
+  row(["What it is",...pk.map(x=>x.desc.length>0?`<span style="white-space:normal;font-size:13px;color:var(--ink2)">${x.desc}</span>`:""),{h:""}],"desc")+
+  grp("Minutes per month",6)+
+  row(["Listening minutes",...pk.map(x=>n0(x.lis)),{h:"calls answered by reception × call length"}])+
+  row(["AI conversation minutes",...pk.map(x=>n0(x.ai)),{h:"calls answered by the AI × call length"}])+
+  grp("AI cost per month",6)+
+  row(["Listening",...pk.map(x=>r0(x.lis*c.rL)),{h:`minutes × ${r3(c.rL)}`}])+
+  row(["AI conversation",...pk.map(x=>r0(x.ai*c.rSar)),{h:`minutes × ${r3(c.rSar)}`}])+
+  row(["Safety buffer",...pk.map(x=>r0(x.bufC)),{h:"usage × buffer"}])+
+  row(["Phone lines, server and storage",...pk.map(x=>r0(x.fixedM)),{h:"fixed per month"}])+
+  row(["Monthly AI cost",...pk.map(x=>r0(x.run)),{h:""}],"k")+
+  grp(`Over ${n0(months)} months`,6)+
+  row(["Setup cost",...pk.map(x=>r0(x.setup)),{h:"one-time"}])+
+  row(["Testing cost",...pk.map(x=>r0(x.tE+x.tA)),{h:"electrical fixes + AI testing if the package uses AI"}])+
+  row(["Maintenance cost",...pk.map(x=>r0(x.mnt)),{h:"monthly visit × months"}])+
+  row(["AI cost",...pk.map(x=>r0(x.runL)),{h:"monthly AI cost × months"}])+
+  row(["Total cost",...pk.map(x=>r0(x.life)),{h:""}],"t")+
+  row(["Average cost per month",...pk.map(x=>r0(x.avg)),{h:"total ÷ months"}],"k")+
+  row(["Cost per minute",...pk.map(x=>r2(x.perMin)),{h:"per month ÷ call minutes per month"}],"k")+
+  row(["Cost per call",...pk.map(x=>r2(x.perCall)),{h:"per month ÷ calls per month"}])+
+  row(["Cost per room per day",...pk.map(x=>r2(x.prd)),{h:"per month ÷ rooms ÷ days"}])+"</tbody>";
+}
+// ---- Cost maps: average monthly lifecycle cost across hotel sizes and call patterns ----
+const ROOMS=[50,100,150,200,250],CALLS=[1,2,3,4,5],MISS=[0,1,2,3];
+const costAt=(rooms,cpr,miss)=>{const keep=S;S={...keep,rooms,cpr,miss};const c=calc();S=keep;return{s1:c.pk[0].avg,s2:c.pk[2].avg}};
+const RAMP=["#F4EFFB","#D4C3EE","#B19CD9","#A621F2","#66023C"];
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const rampAt=t=>{t=Math.min(1,Math.max(0,t))*(RAMP.length-1);const i=Math.min(RAMP.length-2,Math.floor(t)),f=t-i,a=hex(RAMP[i]),b=hex(RAMP[i+1]);return "rgb("+a.map((x,k)=>Math.round(x+(b[k]-x)*f)).join(",")+")"};
+const cmp=v=>v>=1e5?"₹"+(v/1e5).toFixed(v>=1e6?1:2)+"L":"₹"+(v/1e3).toFixed(1)+"k";
+const both=(full,short)=>`<span class="f">${full}</span><span class="c">${short}</span>`;
+function renderMaps(){
+ const s1=ROOMS.map(r=>CALLS.map(k=>costAt(r,k,0).s1));
+ const s2=ROOMS.map(r=>MISS.map(m=>CALLS.map(k=>m>k?null:costAt(r,k,m).s2)));
+ const all=[...s1.flat(),...s2.flat(2)].filter(v=>v!=null&&v>0);
+ const lo=Math.log(Math.min(...all)),hi=Math.log(Math.max(...all)),T=v=>hi>lo?(Math.log(v)-lo)/(hi-lo):0;
+ const cell=v=>{if(v==null)return `<td class="x">–</td>`;const t=T(v);return `<td style="background:${rampAt(t)};color:${t>.68?"#fff":"#1F2430"}" title="${r0(v)} per month">${both(r0(v),cmp(v))}</td>`};
+ const callHead=first=>`<thead><tr><th scope="col" class="corner">${first}</th>${CALLS.map(k=>`<th scope="col">${both(k+(k>1?" calls":" call"),k)}</th>`).join("")}</tr></thead>`;
+ $("hm1").innerHTML=callHead(both("Rooms","Rooms"))+"<tbody>"+ROOMS.map((r,i)=>`<tr><th scope="row">${both(r+" rooms",r)}</th>${s1[i].map(cell).join("")}</tr>`).join("")+"</tbody>";
+ $("hm2").innerHTML=ROOMS.map((r,i)=>`<figure><figcaption>${r} rooms</figcaption><table class="hm">${callHead(both("Missed","Missed"))}<tbody>${MISS.map((m,j)=>`<tr><th scope="row">${both(m+" missed",m)}</th>${s2[i][j].map(cell).join("")}</tr>`).join("")}</tbody></table></figure>`).join("");
+ const mid=Math.exp((lo+hi)/2);
+ $("hmScale").innerHTML=`<span>${r0(Math.exp(lo))}</span><i style="background:linear-gradient(90deg,${RAMP.join(",")})"></i><span>${r0(Math.exp(hi))}</span><small>per month, one scale for every map (middle ≈ ${r0(mid)})</small>`;
+ const months=Math.max(0,+S.months||0)||1,dur=Math.max(0,+S.dur||0)||1,days=Math.max(0,+S.days||0);
+ $("cmLead").textContent=`Each box is the average monthly lifecycle cost for one hotel: setup, testing, maintenance and AI cost over ${n0(months)} months, divided by ${n0(months)}. Calls last ${n0(dur)} min and a month has ${n0(days)} days; change these on the AI Cost and Lifecycle tabs.`;
+ build3d();
+}
+// ---- Scenario 2 in 3D: hand-drawn SVG, drag to turn ----
+const S3COL=["#D4C3EE","#B19CD9","#A621F2","#66023C"];
+const V3DEF={yaw:-0.72,pitch:0.5},V3={...V3DEF};
+let S3=null,raf3=0,tipPt=null;
+const topNice=v=>{if(v<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(v)));return [1,1.5,2,2.5,3,4,5,6,8,10].map(m=>m*p).find(s=>s>=v)};
+function build3d(){
+ const z=MISS.map(m=>ROOMS.map(r=>CALLS.map(k=>m>k?null:costAt(r,k,m).s2)));
+ const mx=Math.max(...z.flat(2).filter(v=>v!=null));
+ S3={z,top:topNice(mx)};
+ $("s3dKey").innerHTML=MISS.map(m=>`<span><b style="background:${S3COL[m]}"></b>${m} missed call${m===1?"":"s"} per room per day</span>`).join("");
+ draw3d();
+}
+const shade=(hex,f)=>{const c=hex.slice(1).match(/../g).map(h=>parseInt(h,16));return "rgb("+c.map(v=>Math.round(f<1?v*f:v+(255-v)*(f-1))).join(",")+")"};
+function draw3d(){
+ const svg=$("s3d");if(!svg||!S3)return;
+ const W=720,H=540,cx=W/2,cy=H*.66,sc=150;
+ const cyw=Math.cos(V3.yaw),syw=Math.sin(V3.yaw),cp=Math.cos(V3.pitch),sp=Math.sin(V3.pitch);
+ // world: x = rooms, y = calls, z = cost (up). Returns [screenX, screenY, depth, viewX, viewY, viewZ]
+ const P=(x,y,z)=>{const x1=x*cyw-y*syw,y1=x*syw+y*cyw,y2=y1*cp-z*sp,z2=y1*sp+z*cp;return [cx+sc*x1,cy-sc*z2,y2,x1,y2,z2]};
+ const X=i=>-1+2*i/(ROOMS.length-1),Y=i=>-1+2*i/(CALLS.length-1),ZH=1.45,Z=v=>v/S3.top*ZH;
+ const f1=v=>v.toFixed(1);
+ // back walls: the side of each axis that is farther from the viewer
+ const sx=P(1,0,0)[2]>P(-1,0,0)[2]?1:-1,sy=P(0,1,0)[2]>P(0,-1,0)[2]?1:-1;
+ const zt=[],zs=S3.top/5;for(let i=0;i<=5;i++)zt.push(i*zs);
+ const line=(a,b,c)=>`<line class="${c}" x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}"/>`;
+ let back="";
+ zt.forEach(v=>{back+=line(P(sx,-1,Z(v)),P(sx,1,Z(v)),"wl")+line(P(-1,sy,Z(v)),P(1,sy,Z(v)),"wl")});
+ back+=line(P(sx,-1,0),P(sx,-1,ZH),"wl")+line(P(-1,sy,0),P(-1,sy,ZH),"wl");
+ ROOMS.forEach((r,i)=>back+=line(P(X(i),-1,0),P(X(i),1,0),"fl"));
+ CALLS.forEach((k,i)=>back+=line(P(-1,Y(i),0),P(1,Y(i),0),"fl"));
+ back+=line(P(sx,sy,0),P(sx,sy,ZH),"ax");
+ // light from upper left, in view space
+ const Lx=-.45,Ly=-.35,Lz=.82;
+ const items=[];
+ S3.z.forEach((sheet,m)=>{
+  for(let a=0;a<ROOMS.length-1;a++)for(let b=0;b<CALLS.length-1;b++){
+   const c=[[a,b],[a+1,b],[a+1,b+1],[a,b+1]];if(c.some(([i,j])=>sheet[i][j]==null))continue;
+   const p=c.map(([i,j])=>P(X(i),Y(j),Z(sheet[i][j])));
+   const u=[p[1][3]-p[0][3],p[1][4]-p[0][4],p[1][5]-p[0][5]],w=[p[3][3]-p[0][3],p[3][4]-p[0][4],p[3][5]-p[0][5]];
+   let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const nl=Math.hypot(...n)||1;n=n.map(v=>v/nl);
+   const lit=Math.abs(n[0]*Lx+n[1]*Ly+n[2]*Lz);
+   items.push({d:p.reduce((s,q)=>s+q[2],0)/4,s:`<path class="q" d="M${p.map(q=>f1(q[0])+" "+f1(q[1])).join("L")}Z" fill="${shade(S3COL[m],.82+.3*lit)}" fill-opacity=".93"/>`});
+  }
+  sheet.forEach((row,i)=>row.forEach((v,j)=>{if(v==null)return;const q=P(X(i),Y(j),Z(v));
+   items.push({d:q[2]-.02,s:`<circle class="v${tipPt&&tipPt.m===m&&tipPt.i===i&&tipPt.j===j?" on":""}" cx="${f1(q[0])}" cy="${f1(q[1])}" r="3.6" fill="${S3COL[m]}" data-m="${m}" data-i="${i}" data-j="${j}"/>`})}));
+ });
+ items.sort((a,b)=>b.d-a.d);
+ // labels
+ const txt=(q,s,cls="",anchor="middle",dy=4)=>`<text class="${cls}" x="${f1(q[0])}" y="${f1(q[1]+dy)}" text-anchor="${anchor}">${s}</text>`;
+ let lab="";
+ ROOMS.forEach((r,i)=>lab+=txt(P(X(i),-sy*1.17,0),r));
+ CALLS.forEach((k,i)=>lab+=txt(P(-sx*1.17,Y(i),0),k));
+ lab+=txt(P(0,-sy*1.62,0),"Rooms in the hotel","t fa")+txt(P(-sx*1.72,0,0),"Calls per room per day","t fa");
+ const axq=P(sx,sy,0),axr=P(sx,sy,ZH),leftSide=axq[0]<cx;
+ zt.forEach(v=>{const q=P(sx,sy,Z(v));lab+=txt(q,v?cmp(v):"₹0","",leftSide?"end":"start",4).replace(`x="${f1(q[0])}"`,`x="${f1(q[0]+(leftSide?-8:8))}"`)});
+ lab+=txt([axr[0],axr[1]-26],"Average monthly cost","t");
+ // end labels: the 250-room, 5-call corner of each sheet
+ const ends=S3.z.map((s,m)=>{const v=s[ROOMS.length-1][CALLS.length-1],q=P(1,1,Z(v));return{m,v,x:q[0],y:q[1]}}).sort((a,b)=>a.y-b.y);
+ for(let k=1;k<ends.length;k++)if(ends[k].y-ends[k-1].y<15)ends[k].y=ends[k-1].y+15;
+ const right=ends[0].x>cx-40;
+ ends.forEach(e=>lab+=`<text class="e" x="${f1(e.x+(right?10:-10))}" y="${f1(e.y+4)}" text-anchor="${right?"start":"end"}" style="fill:${e.m===0?"var(--ink2)":S3COL[e.m]}">${cmp(e.v)}</text>`);
+ svg.innerHTML=back+items.map(t=>t.s).join("")+lab;
+}
+const req3=()=>{if(!raf3)raf3=requestAnimationFrame(()=>{raf3=0;draw3d()})};
+function showTip(m,i,j){
+ const tip=$("s3dTip"),svg=$("s3d");tipPt={m,i,j};req3();
+ const v=S3.z[m][i][j],c=svg.querySelector(`.v[data-m="${m}"][data-i="${i}"][data-j="${j}"]`);if(!c)return;
+ const r=c.getBoundingClientRect(),f=svg.parentElement.getBoundingClientRect();
+ tip.innerHTML=`<b>${r0(v)}</b> per month<br>${ROOMS[i]} rooms, ${CALLS[j]} call${j?"s":""}, ${m} missed`;
+ const half=tip.offsetWidth/2,cxp=r.left+r.width/2-f.left;
+ tip.style.left=Math.min(f.width-half,Math.max(half,cxp))+"px";tip.style.top=(r.top-f.top)+"px";tip.classList.add("on");
+}
+const hideTip=()=>{tipPt=null;const t=$("s3dTip");t.classList.remove("on");t.style.left="0px";t.style.top="0px";req3()};
+{
+ const svg=$("s3d");let drag=null;
+ svg.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,yaw:V3.yaw,pitch:V3.pitch,moved:false,t:e.target};svg.setPointerCapture(e.pointerId)});
+ svg.addEventListener("pointermove",e=>{
+  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<4)return;drag.moved=true;svg.classList.add("grab");hideTip();
+   V3.yaw=drag.yaw-dx*.009;if(e.pointerType==="mouse")V3.pitch=Math.min(1.45,Math.max(.22,drag.pitch+dy*.007));req3();return}
+  if(e.pointerType==="mouse"){const t=e.target.closest&&e.target.closest(".v");if(t)showTip(+t.dataset.m,+t.dataset.i,+t.dataset.j);else if(tipPt)hideTip()}
+ });
+ const end=e=>{if(!drag)return;const d=drag;drag=null;svg.classList.remove("grab");
+  if(!d.moved&&e.type==="pointerup"){const t=d.t.closest&&d.t.closest(".v");if(t)showTip(+t.dataset.m,+t.dataset.i,+t.dataset.j);else hideTip()}};
+ svg.addEventListener("pointerup",end);svg.addEventListener("pointercancel",end);
+ svg.addEventListener("pointerleave",e=>{if(!drag&&e.pointerType==="mouse")hideTip()});
+ svg.addEventListener("dblclick",()=>{Object.assign(V3,V3DEF);hideTip()});
+ svg.addEventListener("keydown",e=>{const k={ArrowLeft:[.12,0],ArrowRight:[-.12,0],ArrowUp:[0,-.08],ArrowDown:[0,.08]}[e.key];if(!k)return;e.preventDefault();V3.yaw+=k[0];V3.pitch=Math.min(1.45,Math.max(.22,V3.pitch+k[1]));hideTip()});
+}
+function renderMargin(c){
+ c=c||window.__c;const m=+$("m").value/100,f=1/(1-m),p=pick(c);
+ $("mv").textContent=Math.round(m*100)+"%";
+ $("rateCards").innerHTML=`<div class="card"><div class="big">${r2(c.rate.L.tot*f)}</div><span>Listening price per minute (cost ${r2(c.rate.L.tot)})</span></div><div class="card"><div class="big">${r2(c.rate.A.tot*f)}</div><span>AI conversation price per minute (cost ${r2(c.rate.A.tot)})</span></div>`+
+  p.map((x,i)=>`<div class="card"><div class="big">${r2(x.prd*f)}</div><span>Scenario ${x.num} price per room per day</span></div>`).join("");
+ const max=Math.max(...p.map(x=>x.avg*f))||1;
+ $("bars").innerHTML=p.map((x,i)=>{const pr=x.avg*f;return `<div class="brow"><span>${x.name}</span><div class="track" role="img" aria-label="${x.name}: cost ${r0(x.avg)}, profit ${r0(pr-x.avg)}"><i style="width:${x.avg/max*100}%;background:var(--cost)"></i><i style="width:${(pr-x.avg)/max*100}%;background:var(--prof)"></i></div><span class="n" style="text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap">${r0(pr)}</span></div>`}).join("");
+ const lines=[
+  ["Cost per month",x=>r0(x.avg)],
+  ["Price per month",x=>r0(x.avg*f),"t"],
+  ["Profit per month",x=>r0(x.avg*f-x.avg),"k"],
+  ["Cost per year",x=>r0(x.avg*12)],
+  ["Price per year",x=>r0(x.avg*f*12),"t"],
+  ["Profit per year",x=>r0((x.avg*f-x.avg)*12),"k"],
+  ["Price per minute",x=>r2(x.perMinL*f)],
+  ["Price per room per day",x=>r2(x.prd*f)],
+  ["Price per room per month",x=>r0(x.avg*f/(c.rooms||1))]];
+ $("mTable").innerHTML=head(["At "+Math.round(m*100)+"% margin",...PH()])+"<tbody>"+lines.map(([l,fn,cls])=>row([l,...p.map(fn)],cls||"")).join("")+"</tbody>";
+ const steps=[30,40,50,60,70];
+ $("mSteps").innerHTML=head(["Margin",...PH(),"Listening /min","AI /min"])+"<tbody>"+steps.map(s=>{const g=1/(1-s/100);return row([s+"%",...p.map(x=>r0(x.avg*g)),r2(c.rate.L.tot*g),r2(c.rate.A.tot*g)],Math.round(m*100)===s?"k":"")}).join("")+"</tbody>";
+}
+
+// Motion only in response to input: figures that changed glow purple, then settle
+const prevFig=new Map();
+const markChanged=()=>{document.querySelectorAll(".card .big, tr.t td.n, .brow .n").forEach((el,i)=>{const k=(el.closest("[id]")||{}).id+"|"+i,t=el.textContent;if(prevFig.has(k)&&prevFig.get(k)!==t){el.classList.remove("upd");void el.offsetWidth;el.classList.add("upd")}prevFig.set(k,t)})};
+document.addEventListener("input",()=>requestAnimationFrame(markChanged));
+document.addEventListener("input",e=>{const el=e.target;if(!el.dataset.k)return;S[el.dataset.k]=el.value===""?0:+el.value;try{localStorage.setItem(KEY,JSON.stringify(S));$("saved").textContent="Saved in this browser"}catch(err){}render()});
+$("reset").addEventListener("click",()=>{S={...defaults};try{localStorage.removeItem(KEY)}catch(e){}$("saved").textContent="Agreed values restored";fill();render()});
+$("m").addEventListener("input",()=>renderMargin());
+
+const views=["assumptions","ai-cost","lifecycle","ai-packages","margin","cost-maps"];
+const show=()=>{const h=location.hash.slice(1),v=views.includes(h)?h:"assumptions";views.forEach(x=>$(x).hidden=x!==v);document.querySelectorAll("#tabs a").forEach(a=>a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"))};
+window.addEventListener("hashchange",show);
+show();render();markChanged();
+}
+</script>
+</body>
+</html>
