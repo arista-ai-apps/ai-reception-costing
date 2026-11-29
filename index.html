@@ -226,21 +226,21 @@ tbody tr:hover td.x{background:var(--zone)}
 <h1>What the AI Reception Assistant costs us</h1>
 <p class="sub">One hotel, in INR, before GST. Change any <b>purple figure</b> and every tab updates.</p>
 <nav id="tabs" aria-label="Tabs">
-<a href="#assumptions">Assumptions</a><a href="#ai-cost">AI Cost</a><a href="#lifecycle">Lifecycle</a><a href="#ai-packages">AI packages</a><a href="#margin">Margin</a><a href="#cost-maps">Cost Maps</a>
+<a href="#assumptions">Fixed Cost</a><a href="#ai-cost">Running cost</a><a href="#lifecycle">Lifecycle</a><a href="#ai-packages">AI packages</a><a href="#margin">Margin</a><a href="#cost-maps">Cost Maps</a>
 </nav>
 </div></div>
 
 <main><div class="wrap">
 
 <section id="assumptions">
-<h2>Assumptions</h2>
-<p class="lead">AI rates and fixed costs used on every tab. Hotel and call volumes are on the AI Cost tab; the lifecycle length is on the Lifecycle tab. Edits are kept in this browser; Reset brings back all agreed values.</p>
+<h2>Fixed Cost</h2>
+<p class="lead">AI rates and fixed costs used on every tab. Hotel and call volumes are on the Running cost tab; the lifecycle length is on the Lifecycle tab. Edits are kept in this browser; Reset brings back all agreed values.</p>
 <div class="bar"><button id="reset" type="button">Reset to agreed values</button><span class="note" id="saved"></span></div>
 <div class="grid" id="in-assump"></div>
 </section>
 
 <section id="ai-cost" hidden>
-<h2>AI Cost: monthly running cost</h2>
+<h2>Running cost: monthly AI cost</h2>
 <p class="lead">Running cost to Arista per month for the two scenarios. Setup, testing and maintenance are on the Lifecycle tab.</p>
 <div class="grid" id="in-pkg" style="margin-bottom:22px"></div>
 <p class="lead scen" id="scenNote"></p>
@@ -258,7 +258,7 @@ tbody tr:hover td.x{background:var(--zone)}
 
 <section id="ai-packages" hidden>
 <h2>AI packages</h2>
-<p class="lead">Four ways to sell the service, each with its own hotel and call inputs below. AI rates and fixed costs come from the Assumptions tab. AI minutes are priced at the Sarvam conversation rate.</p>
+<p class="lead">Four ways to sell the service, each with its own hotel and call inputs below. AI rates and fixed costs come from the Fixed Cost tab. AI minutes are priced at the Sarvam conversation rate.</p>
 <div class="grid" id="in-ap" style="margin-bottom:22px"></div>
 <div class="cards" id="apCards"></div>
 <div class="scroll"><table id="apTable"></table></div>
@@ -434,7 +434,7 @@ function render(){
   grp("Maintenance cost",4)+
   row(["Maintenance visits",...p.map(x=>r0(x.mnt)),{h:`monthly visit × ${n0(c.months)} months`}],"k")+
   grp("AI cost",4)+
-  row(["AI cost",...p.map(x=>r0(x.runL)),{h:`monthly AI cost (AI Cost tab) × ${n0(c.months)} months`}],"k")+
+  row(["AI cost",...p.map(x=>r0(x.runL)),{h:`monthly AI cost (Running cost tab) × ${n0(c.months)} months`}],"k")+
   row(["Total lifecycle cost",...p.map(x=>r0(x.life)),{h:""}],"t")+
   row(["Average cost per month",...p.map(x=>r0(x.avg)),{h:"total ÷ months"}],"k")+
   row(["Average cost per room per day",...p.map(x=>r2(x.prd)),{h:"per month ÷ rooms ÷ days"}])+
@@ -503,7 +503,7 @@ function renderMaps(){
  const mid=Math.exp((lo+hi)/2);
  $("hmScale").innerHTML=`<span>${r0(Math.exp(lo))}</span><i style="background:linear-gradient(90deg,${RAMP.join(",")})"></i><span>${r0(Math.exp(hi))}</span><small>per month, one scale for every map (middle ≈ ${r0(mid)})</small>`;
  const months=Math.max(0,+S.months||0)||1,dur=Math.max(0,+S.dur||0)||1,days=Math.max(0,+S.days||0);
- $("cmLead").textContent=`Each box is the average monthly lifecycle cost for one hotel: setup, testing, maintenance and AI cost over ${n0(months)} months, divided by ${n0(months)}. Calls last ${n0(dur)} min and a month has ${n0(days)} days; change these on the AI Cost and Lifecycle tabs.`;
+ $("cmLead").textContent=`Each box is the average monthly lifecycle cost for one hotel: setup, testing, maintenance and AI cost over ${n0(months)} months, divided by ${n0(months)}. Calls last ${n0(dur)} min and a month has ${n0(days)} days; change these on the Running cost and Lifecycle tabs.`;
  build3d();
 }
 // ---- Scenario 2 in 3D: hand-drawn SVG, drag to turn ----
