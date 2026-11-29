@@ -226,7 +226,7 @@ tbody tr:hover td.x{background:var(--zone)}
 <h1>What the AI Reception Assistant costs us</h1>
 <p class="sub">One hotel, in INR, before GST. Change any <b>purple figure</b> and every tab updates.</p>
 <nav id="tabs" aria-label="Tabs">
-<a href="#assumptions">Fixed Cost</a><a href="#ai-cost">Running cost</a><a href="#lifecycle">Lifecycle</a><a href="#ai-packages">AI packages</a><a href="#margin">Margin</a><a href="#cost-maps">Cost Maps</a>
+<a href="#assumptions">Fixed Cost</a><a href="#ai-cost">Tech Cost</a><a href="#lifecycle">Running Cost</a><a href="#ai-packages">AI packages</a><a href="#cost-maps">Cost Maps</a>
 </nav>
 </div></div>
 
@@ -234,14 +234,14 @@ tbody tr:hover td.x{background:var(--zone)}
 
 <section id="assumptions">
 <h2>Fixed Cost</h2>
-<p class="lead">AI rates and fixed costs used on every tab. Hotel and call volumes are on the Running cost tab; the lifecycle length is on the Lifecycle tab. Edits are kept in this browser; Reset brings back all agreed values.</p>
+<p class="lead">AI rates and fixed costs used on every tab. Hotel and call volumes are on the Tech Cost tab; the lifecycle length is on the Running Cost tab. Edits are kept in this browser; Reset brings back all agreed values.</p>
 <div class="bar"><button id="reset" type="button">Reset to agreed values</button><span class="note" id="saved"></span></div>
 <div class="grid" id="in-assump"></div>
 </section>
 
 <section id="ai-cost" hidden>
-<h2>Running cost: monthly AI cost</h2>
-<p class="lead">Running cost to Arista per month for the two scenarios. Setup, testing and maintenance are on the Lifecycle tab.</p>
+<h2>Tech Cost: monthly AI cost</h2>
+<p class="lead">Monthly AI cost to Arista for the two scenarios. Setup, testing and maintenance are on the Running Cost tab.</p>
 <div class="grid" id="in-pkg" style="margin-bottom:22px"></div>
 <p class="lead scen" id="scenNote"></p>
 <div class="cards" id="pkgCards"></div>
@@ -249,7 +249,7 @@ tbody tr:hover td.x{background:var(--zone)}
 </section>
 
 <section id="lifecycle" hidden>
-<h2>Lifecycle cost</h2>
+<h2>Running Cost</h2>
 <p class="lead" id="lcLead"></p>
 <div class="grid" id="in-lc" style="margin-bottom:22px"></div>
 <div class="cards" id="lcCards"></div>
@@ -258,23 +258,17 @@ tbody tr:hover td.x{background:var(--zone)}
 
 <section id="ai-packages" hidden>
 <h2>AI packages</h2>
-<p class="lead">Four ways to sell the service, each with its own hotel and call inputs below. AI rates and fixed costs come from the Fixed Cost tab. AI minutes are priced at the Sarvam conversation rate.</p>
+<p class="lead">Four ways to sell the service, each with its own hotel and call inputs below. AI rates and fixed costs come from the Fixed Cost tab; AI minutes are priced at the Sarvam conversation rate.</p>
 <div class="grid" id="in-ap" style="margin-bottom:22px"></div>
-<div class="cards" id="apCards"></div>
-<div class="scroll"><table id="apTable"></table></div>
-</section>
-
-<section id="margin" hidden>
-<h2>Margin and pricing</h2>
-<p class="lead">Price = full lifecycle cost ÷ (1 − margin). Profit = price − cost. Before GST.</p>
+<p class="lead scen">Price = average monthly all-in cost (setup, testing, maintenance and AI, spread over the contract months) ÷ (1 − margin). The margin is a share of the price: at 30%, 30% of the price is profit. Profit = price − cost. Before GST.</p>
 <div class="slider">
   <div><label for="m">Profit margin</label><input type="range" id="m" min="30" max="70" step="1" value="50" aria-describedby="mv"><div class="ticks"><span>30%</span><span>40%</span><span>50%</span><span>60%</span><span>70%</span></div></div>
   <div class="big" id="mv">50%</div>
 </div>
-<div class="cards" id="rateCards"></div>
+<div class="cards" id="apCards"></div>
 <div class="legend"><span><b style="background:var(--cost)"></b>Cost</span><span><b style="background:var(--prof)"></b>Profit</span><span>monthly, per hotel</span></div>
 <div class="bars" id="bars"></div>
-<div class="scroll"><table id="mTable"></table></div>
+<div class="scroll"><table id="apTable"></table></div>
 <h2 style="font-size:20px;margin-top:28px">Monthly price at each margin</h2>
 <div class="scroll"><table id="mSteps"></table></div>
 </section>
@@ -434,13 +428,12 @@ function render(){
   grp("Maintenance cost",4)+
   row(["Maintenance visits",...p.map(x=>r0(x.mnt)),{h:`monthly visit × ${n0(c.months)} months`}],"k")+
   grp("AI cost",4)+
-  row(["AI cost",...p.map(x=>r0(x.runL)),{h:`monthly AI cost (Running cost tab) × ${n0(c.months)} months`}],"k")+
+  row(["AI cost",...p.map(x=>r0(x.runL)),{h:`monthly AI cost (Tech Cost tab) × ${n0(c.months)} months`}],"k")+
   row(["Total lifecycle cost",...p.map(x=>r0(x.life)),{h:""}],"t")+
   row(["Average cost per month",...p.map(x=>r0(x.avg)),{h:"total ÷ months"}],"k")+
   row(["Average cost per room per day",...p.map(x=>r2(x.prd)),{h:"per month ÷ rooms ÷ days"}])+
   row(["Cost per minute",...p.map(x=>r2(x.perMinL)),{h:"total ÷ (minutes per month × months)"}])+"</tbody>";
  renderAP(c);
- renderMargin(c);
  renderMaps();
  window.__c=c;
 }
@@ -459,7 +452,16 @@ function renderAP(c){
   const use=lis*c.rL+ai*c.rSar,bufC=use*buf,fixedM=v("tel")+v("srv"),run=use+bufC+fixedM;
   const setup=v("setup"),tE=v("tel2"),tA=ai>0?v("tai"):0,mnt=v("mnt")*months,runL=run*months,life=setup+tE+tA+mnt+runL,avg=life/months;
   return{name,desc,lis,ai,use,bufC,fixedM,run,setup,tE,tA,mnt,runL,life,avg,perMin:total?avg/total:0,prd:avg/(rooms*days||1),perCall:calls?avg/calls:0}});
- $("apCards").innerHTML=pk.map(x=>`<div class="card"><div class="big">${r2(x.perMin)}</div><span>${x.name}: cost per minute, ${r0(x.avg)} per month</span><small class="d">${x.desc}</small></div>`).join("");
+ window.__ap={pk,c,months,rooms,days,total,calls};
+ priceAP();
+}
+// Pricing for the four packages at the margin slider's value
+function priceAP(){
+ const {pk,c,months}=window.__ap,m=+$("m").value/100,f=1/(1-m),pct=Math.round(m*100);
+ $("mv").textContent=pct+"%";
+ $("apCards").innerHTML=pk.map(x=>`<div class="card"><div class="big">${r0(x.avg*f)}</div><span>${x.name}: price per month (cost ${r0(x.avg)}, profit ${r0(x.avg*f-x.avg)})</span><small class="d">${x.desc}</small></div>`).join("");
+ const max=Math.max(...pk.map(x=>x.avg*f))||1;
+ $("bars").innerHTML=pk.map(x=>{const pr=x.avg*f;return `<div class="brow"><span>${x.name}</span><div class="track" role="img" aria-label="${x.name}: cost ${r0(x.avg)}, profit ${r0(pr-x.avg)}"><i style="width:${x.avg/max*100}%;background:var(--cost)"></i><i style="width:${(pr-x.avg)/max*100}%;background:var(--prof)"></i></div><span class="n" style="text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap">${r0(pr)}</span></div>`}).join("");
  const H=pk.map(x=>"Package "+x.name.split(".")[0]);
  $("apTable").innerHTML=head(["Line",...H,"How"])+"<tbody>"+
   row(["What it is",...pk.map(x=>x.desc.length>0?`<span style="white-space:normal;font-size:13px;color:var(--ink2)">${x.desc}</span>`:""),{h:""}],"desc")+
@@ -481,7 +483,18 @@ function renderAP(c){
   row(["Average cost per month",...pk.map(x=>r0(x.avg)),{h:"total ÷ months"}],"k")+
   row(["Cost per minute",...pk.map(x=>r2(x.perMin)),{h:"per month ÷ call minutes per month"}],"k")+
   row(["Cost per call",...pk.map(x=>r2(x.perCall)),{h:"per month ÷ calls per month"}])+
-  row(["Cost per room per day",...pk.map(x=>r2(x.prd)),{h:"per month ÷ rooms ÷ days"}])+"</tbody>";
+  row(["Cost per room per day",...pk.map(x=>r2(x.prd)),{h:"per month ÷ rooms ÷ days"}])+
+  grp(`Price at ${pct}% margin`,6)+
+  row(["Price per month",...pk.map(x=>r0(x.avg*f)),{h:"average cost per month ÷ (1 − margin)"}],"t")+
+  row(["Profit per month",...pk.map(x=>r0(x.avg*f-x.avg)),{h:"price − cost"}],"k")+
+  row(["Price per year",...pk.map(x=>r0(x.avg*f*12)),{h:"price per month × 12"}])+
+  row(["Profit per year",...pk.map(x=>r0((x.avg*f-x.avg)*12)),{h:"profit per month × 12"}],"k")+
+  row(["Price per minute",...pk.map(x=>r2(x.perMin*f)),{h:"cost per minute ÷ (1 − margin)"}],"k")+
+  row(["Price per call",...pk.map(x=>r2(x.perCall*f)),{h:"cost per call ÷ (1 − margin)"}])+
+  row(["Price per room per day",...pk.map(x=>r2(x.prd*f)),{h:"cost per room per day ÷ (1 − margin)"}])+
+  row(["Price per room per month",...pk.map(x=>r0(x.avg*f/(window.__ap.rooms||1))),{h:"price per month ÷ rooms"}])+"</tbody>";
+ const steps=[30,40,50,60,70];
+ $("mSteps").innerHTML=head(["Margin",...H])+"<tbody>"+steps.map(s=>{const g=1/(1-s/100);return row([s+"%",...pk.map(x=>r0(x.avg*g))],pct===s?"k":"")}).join("")+"</tbody>";
 }
 // ---- Cost maps: average monthly lifecycle cost across hotel sizes and call patterns ----
 const ROOMS=[50,100,150,200,250],CALLS=[1,2,3,4,5],MISS=[0,1,2,3];
@@ -503,7 +516,7 @@ function renderMaps(){
  const mid=Math.exp((lo+hi)/2);
  $("hmScale").innerHTML=`<span>${r0(Math.exp(lo))}</span><i style="background:linear-gradient(90deg,${RAMP.join(",")})"></i><span>${r0(Math.exp(hi))}</span><small>per month, one scale for every map (middle ≈ ${r0(mid)})</small>`;
  const months=Math.max(0,+S.months||0)||1,dur=Math.max(0,+S.dur||0)||1,days=Math.max(0,+S.days||0);
- $("cmLead").textContent=`Each box is the average monthly lifecycle cost for one hotel: setup, testing, maintenance and AI cost over ${n0(months)} months, divided by ${n0(months)}. Calls last ${n0(dur)} min and a month has ${n0(days)} days; change these on the Running cost and Lifecycle tabs.`;
+ $("cmLead").textContent=`Each box is the average monthly lifecycle cost for one hotel: setup, testing, maintenance and AI cost over ${n0(months)} months, divided by ${n0(months)}. Calls last ${n0(dur)} min and a month has ${n0(days)} days; change these on the Tech Cost and Running Cost tabs.`;
  build3d();
 }
 // ---- Scenario 2 in 3D: hand-drawn SVG, drag to turn ----
@@ -594,38 +607,16 @@ const hideTip=()=>{tipPt=null;const t=$("s3dTip");t.classList.remove("on");t.sty
  svg.addEventListener("dblclick",()=>{Object.assign(V3,V3DEF);hideTip()});
  svg.addEventListener("keydown",e=>{const k={ArrowLeft:[.12,0],ArrowRight:[-.12,0],ArrowUp:[0,-.08],ArrowDown:[0,.08]}[e.key];if(!k)return;e.preventDefault();V3.yaw+=k[0];V3.pitch=Math.min(1.45,Math.max(.22,V3.pitch+k[1]));hideTip()});
 }
-function renderMargin(c){
- c=c||window.__c;const m=+$("m").value/100,f=1/(1-m),p=pick(c);
- $("mv").textContent=Math.round(m*100)+"%";
- $("rateCards").innerHTML=`<div class="card"><div class="big">${r2(c.rate.L.tot*f)}</div><span>Listening price per minute (cost ${r2(c.rate.L.tot)})</span></div><div class="card"><div class="big">${r2(c.rate.A.tot*f)}</div><span>AI conversation price per minute (cost ${r2(c.rate.A.tot)})</span></div>`+
-  p.map((x,i)=>`<div class="card"><div class="big">${r2(x.prd*f)}</div><span>Scenario ${x.num} price per room per day</span></div>`).join("");
- const max=Math.max(...p.map(x=>x.avg*f))||1;
- $("bars").innerHTML=p.map((x,i)=>{const pr=x.avg*f;return `<div class="brow"><span>${x.name}</span><div class="track" role="img" aria-label="${x.name}: cost ${r0(x.avg)}, profit ${r0(pr-x.avg)}"><i style="width:${x.avg/max*100}%;background:var(--cost)"></i><i style="width:${(pr-x.avg)/max*100}%;background:var(--prof)"></i></div><span class="n" style="text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap">${r0(pr)}</span></div>`}).join("");
- const lines=[
-  ["Cost per month",x=>r0(x.avg)],
-  ["Price per month",x=>r0(x.avg*f),"t"],
-  ["Profit per month",x=>r0(x.avg*f-x.avg),"k"],
-  ["Cost per year",x=>r0(x.avg*12)],
-  ["Price per year",x=>r0(x.avg*f*12),"t"],
-  ["Profit per year",x=>r0((x.avg*f-x.avg)*12),"k"],
-  ["Price per minute",x=>r2(x.perMinL*f)],
-  ["Price per room per day",x=>r2(x.prd*f)],
-  ["Price per room per month",x=>r0(x.avg*f/(c.rooms||1))]];
- $("mTable").innerHTML=head(["At "+Math.round(m*100)+"% margin",...PH()])+"<tbody>"+lines.map(([l,fn,cls])=>row([l,...p.map(fn)],cls||"")).join("")+"</tbody>";
- const steps=[30,40,50,60,70];
- $("mSteps").innerHTML=head(["Margin",...PH(),"Listening /min","AI /min"])+"<tbody>"+steps.map(s=>{const g=1/(1-s/100);return row([s+"%",...p.map(x=>r0(x.avg*g)),r2(c.rate.L.tot*g),r2(c.rate.A.tot*g)],Math.round(m*100)===s?"k":"")}).join("")+"</tbody>";
-}
-
 // Motion only in response to input: figures that changed glow purple, then settle
 const prevFig=new Map();
 const markChanged=()=>{document.querySelectorAll(".card .big, tr.t td.n, .brow .n").forEach((el,i)=>{const k=(el.closest("[id]")||{}).id+"|"+i,t=el.textContent;if(prevFig.has(k)&&prevFig.get(k)!==t){el.classList.remove("upd");void el.offsetWidth;el.classList.add("upd")}prevFig.set(k,t)})};
 document.addEventListener("input",()=>requestAnimationFrame(markChanged));
 document.addEventListener("input",e=>{const el=e.target;if(!el.dataset.k)return;S[el.dataset.k]=el.value===""?0:+el.value;try{localStorage.setItem(KEY,JSON.stringify(S));$("saved").textContent="Saved in this browser"}catch(err){}render()});
 $("reset").addEventListener("click",()=>{S={...defaults};try{localStorage.removeItem(KEY)}catch(e){}$("saved").textContent="Agreed values restored";fill();render()});
-$("m").addEventListener("input",()=>renderMargin());
+$("m").addEventListener("input",()=>priceAP());
 
-const views=["assumptions","ai-cost","lifecycle","ai-packages","margin","cost-maps"];
-const show=()=>{const h=location.hash.slice(1),v=views.includes(h)?h:"assumptions";views.forEach(x=>$(x).hidden=x!==v);document.querySelectorAll("#tabs a").forEach(a=>a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"))};
+const views=["assumptions","ai-cost","lifecycle","ai-packages","cost-maps"];
+const show=()=>{const h0=location.hash.slice(1),h=h0==="margin"?"ai-packages":h0,v=views.includes(h)?h:"assumptions"; /* old #margin links open the merged tab */views.forEach(x=>$(x).hidden=x!==v);document.querySelectorAll("#tabs a").forEach(a=>a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"))};
 window.addEventListener("hashchange",show);
 show();render();markChanged();
 }
