@@ -57,10 +57,10 @@ h2{font-size:clamp(24px,2.6vw,32px);font-weight:600;letter-spacing:-.025em;line-
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:24px;align-items:start}
 .panel{background:var(--bg);border:1px solid var(--rule);border-radius:16px;padding:22px 26px 10px;box-shadow:var(--shadow)}
 .panel h3{margin:0 0 6px;font-size:16px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
-#in-pkg,#in-lc,#in-ap{grid-template-columns:minmax(0,1fr)}
-#in-pkg .panel,#in-ap .panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));column-gap:48px}
-#in-pkg .panel h3,#in-ap .panel h3{grid-column:1/-1}
-#in-pkg .in:last-child,#in-ap .in:last-child{border-bottom:1px solid var(--rule)}
+#in-pkg,#in-lc,#in-ap,#in-hbH,#in-hbB{grid-template-columns:minmax(0,1fr)}
+#in-pkg .panel,#in-ap .panel,#in-hbH .panel,#in-hbB .panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));column-gap:48px}
+#in-pkg .panel h3,#in-ap .panel h3,#in-hbH .panel h3,#in-hbB .panel h3{grid-column:1/-1}
+#in-pkg .in:last-child,#in-ap .in:last-child,#in-hbH .in:last-child,#in-hbB .in:last-child{border-bottom:1px solid var(--rule)}
 #in-lc{max-width:600px}
 .in{display:grid;grid-template-columns:minmax(0,1fr) 12em;gap:2px 16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--rule)}
 .in:last-child{border-bottom:0}
@@ -170,6 +170,27 @@ tbody tr:hover td.x{background:var(--zone)}
 .s3d-key b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .cap{font-size:12.5px;line-height:1.55;color:var(--ink2);margin:8px 0 0;max-width:70ch}
 .cap b{color:var(--ink);font-weight:600}
+/* hotel benefit */
+:root{--neg:light-dark(#B3261E,#EF6B6B)}
+.pos{color:var(--or2)}.neg{color:var(--neg)}
+td.n.pos,td.n.neg{font-weight:600}
+.card .big.pos{color:var(--or2)}.card .big.neg{color:var(--neg)}
+table.risk td{vertical-align:top;font-size:14px}
+table.risk td:first-child{font-weight:500;width:32%}
+table.risk td:nth-child(2),table.risk td:nth-child(3){white-space:nowrap}
+.pill{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid currentColor}
+.pill.High{color:var(--neg)}.pill.Medium{color:light-dark(#8A5A00,#E0A526)}.pill.Low{color:var(--ink2)}
+.rows{display:grid;gap:12px;margin:8px 0 36px}
+.dv{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) 8em;gap:16px;align-items:center;font-size:14px}
+.dv .tr{position:relative;height:22px}
+.dv .dvb{position:absolute;top:6px;height:10px;border-radius:999px}
+.dv .zero{position:absolute;top:0;bottom:0;width:1px;background:var(--ink2)}
+.dv .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;font-size:15px}
+.dv.hire span:first-child{color:var(--ink2);font-style:italic}
+.soft{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 36px;border-top:1px solid var(--ink)}
+.soft div{padding:16px 0;border-bottom:1px solid var(--rule)}
+.soft b{display:block;font-weight:600;margin-bottom:4px}
+.soft p{margin:0;color:var(--ink2);font-size:14px;font-weight:300}
 .card .d{display:none}
 @media(max-width:600px){
  .hm .f{display:none}.hm .c{display:inline}
@@ -195,7 +216,11 @@ tbody tr:hover td.x{background:var(--zone)}
  .in small{grid-row:2}
  .in .box{grid-row:3;margin-top:6px}
  .in input{text-align:left}
- #in-pkg .panel,#in-ap .panel{column-gap:0}
+ #in-pkg .panel,#in-ap .panel,#in-hbH .panel,#in-hbB .panel{column-gap:0}
+ .dv{grid-template-columns:minmax(0,1fr) 7em;font-size:13px;gap:4px 10px}.dv>span:first-child{grid-column:1/-1}
+ table.risk thead{display:none}table.risk tr{display:grid;grid-template-columns:auto auto 1fr;gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--rule)}
+ table.risk td{border:0;padding:0;font-size:13.5px}table.risk td:first-child,table.risk td:last-child{grid-column:1/-1;width:auto}
+ table.risk td:nth-child(2)::before{content:"Likelihood ";color:var(--mute);font-size:12px}table.risk td:nth-child(3)::before{content:"Impact ";color:var(--mute);font-size:12px}
  .bar{margin-top:0}
  .bar button{flex:1 1 100%}
  .cards{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:32px}
@@ -226,7 +251,7 @@ tbody tr:hover td.x{background:var(--zone)}
 <h1>What the AI Reception Assistant costs us</h1>
 <p class="sub">One hotel, in INR, before GST. Change any <b>purple figure</b> and every tab updates.</p>
 <nav id="tabs" aria-label="Tabs">
-<a href="#assumptions">Fixed Cost</a><a href="#ai-cost">Tech Cost</a><a href="#lifecycle">Running Cost</a><a href="#ai-packages">AI packages</a><a href="#cost-maps">Cost Maps</a>
+<a href="#assumptions">Fixed Cost</a><a href="#ai-cost">Tech Cost</a><a href="#lifecycle">Running Cost</a><a href="#ai-packages">AI packages</a><a href="#hotel-benefit">Hotel benefit</a><a href="#cost-maps">Cost Maps</a>
 </nav>
 </div></div>
 
@@ -273,6 +298,34 @@ tbody tr:hover td.x{background:var(--zone)}
 <div class="scroll"><table id="mSteps"></table></div>
 </section>
 
+<section id="hotel-benefit" hidden>
+<h2>Hotel benefit</h2>
+<p class="lead">What a hotel gains from each package in rupees, against what it pays Arista. GST is left out for now. Every room is counted as occupied. The hotel and margin here are the same as on the AI packages tab, so changing one changes both.</p>
+<div class="cards" id="hbRates"></div>
+<div class="grid" id="in-hbH" style="margin-bottom:22px"></div>
+<div class="slider">
+  <div><label for="m2">Arista's profit margin</label><input type="range" id="m2" min="30" max="70" step="1" value="50" aria-describedby="mv2"><div class="ticks"><span>30%</span><span>40%</span><span>50%</span><span>60%</span><span>70%</span></div></div>
+  <div class="big" id="mv2">50%</div>
+</div>
+<p class="lead scen" id="hbVerdict"></p>
+<div class="cards" id="hbCards"></div>
+<div class="legend"><span><b style="background:var(--or)"></b>Hotel gains</span><span><b style="background:var(--neg)"></b>Hotel loses</span><span>net per month</span></div>
+<div class="rows" id="hbBars"></div>
+<div class="scroll"><table id="hbTable"></table></div>
+<h3 class="cm-h">Net to the hotel at each margin</h3>
+<p class="cm-sub">Net monthly benefit. Hiring doesn't depend on Arista's margin.</p>
+<div class="scroll"><table id="hbSteps"></table></div>
+<h3 class="cm-h">Risks</h3>
+<p class="cm-sub">Sorted by how much they could hurt the case. Figures update with the inputs and margin above.</p>
+<table class="risk" id="hbRisk"></table>
+<h3 class="cm-h">Assumptions behind the benefits</h3>
+<p class="cm-sub">The missed-order figures carry most of the case, and all of them are estimates. Measure the hotel's real missed-call rate during a pilot before agreeing a price.</p>
+<div class="grid" id="in-hbB"></div>
+<h3 class="cm-h">Benefits not counted in rupees</h3>
+<p class="cm-sub">Real, but hard to price for one hotel, so they're left out of the totals above.</p>
+<div class="soft" id="hbSoft"></div>
+</section>
+
 <section id="cost-maps" hidden>
 <h2>Cost maps</h2>
 <p class="lead" id="cmLead"></p>
@@ -307,12 +360,12 @@ const DEF=[
   ["days","Days per month",30,"days","Standard"],
   ["miss","Calls per room per day the AI answers (Scenario 2)",2,"calls","You. Scenario 1 assumes reception answers every call"],
   ["std","Share of AI minutes handled by standard answers",0,"%","You removed standard answers; set above 0 to bring them back"]]},
- {g:"Hotel and calls for these packages",to:"in-ap",items:[
+ {g:"Hotel and calls for these packages",to:["in-ap","in-hbH"],items:[
   ["ap_rooms","Rooms",50,"rooms","Hotel size"],
   ["ap_cpr","Calls per room per day",5,"calls","All calls"],
   ["ap_dur","Average call length",2,"min","Per call"],
   ["ap_days","Days per month",30,"days","Standard"],
-  ["ap_miss","Missed calls per room per day (Package 3)",2,"calls","These go to the AI; the rest go to reception"],
+  ["ap_miss","Missed calls per room per day",2,"calls","Reception misses these today; Packages 2 to 4 send them to the AI"],
   ["ap_share","Guests who choose the AI (Package 4)",60,"%","You: 60% of guests want to use the AI"],
   ["ap_months","Months (to spread one-time costs)",12,"months","Contract period"]]},
  {g:"Lifecycle length",to:"in-lc",items:[
@@ -332,7 +385,24 @@ const DEF=[
   ["setup","Setup: site survey + installation + PBX forwarding",5000,"₹ once","You"],
   ["tai","Testing: AI (Scenario 2 only)",1000,"₹ once","You"],
   ["tel2","Testing: electrical fixes",1000,"₹ once","You"],
-  ["mnt","Maintenance visit",1000,"₹/month","You: one visit a month"]]}
+  ["mnt","Maintenance visit",1000,"₹/month","You: one visit a month"]]},
+ {g:"What the hotel gains: assumptions",to:"in-hbB",items:[
+  ["hb_sal","Staff cost per person",20000,"₹/month","You: ₹20k a month, checked"],
+  ["hb_hire","Extra staff a hotel could hire instead",2,"people","To cover missed calls at peak times and at night"],
+  ["hb_ord","Calls that are paid orders (room service, laundry, spa)",25,"%","Arista estimate"],
+  ["hb_lost","Missed paid orders lost for good",30,"%","Arista estimate; the rest call back"],
+  ["hb_aov","Average order value",600,"₹","Arista estimate, mid-scale in-room dining"],
+  ["hb_om","Hotel's profit on an order",40,"%","Arista estimate"],
+  ["hb_err","Orders with errors today",3,"%","Arista estimate"],
+  ["hb_cut","Errors removed by written tasks",60,"%","Arista estimate"],
+  ["hb_wrong","Cost of a wrong order",350,"₹","Remake or complimentary item"],
+  ["hb_up","AI-taken orders that accept an add-on",10,"%","Arista estimate"],
+  ["hb_add","Add-on value",250,"₹","Arista estimate"],
+  ["hb_free2","Phone staff freed by Package 2",1.5,"people","Arista estimate; only real if staff are cut or moved"],
+  ["hb_free4","Phone staff freed by Package 4",1,"people","Arista estimate; only real if staff are cut or moved"],
+  ["hb_save","Reception time saved per answered call",1,"min","No note-taking or relaying; worth money only if staff are cut or moved"],
+  ["hb_hw1","Hotel hardware, Package 1",9800,"₹ once","Call recorder + UPS; reception PC reused"],
+  ["hb_hw2","Hotel hardware, Packages 2 to 4",17118,"₹ once","Adds a gateway that forwards calls to the AI"]]}
 ];
 const KEY="arista-costing-v1";
 const defaults={};DEF.forEach(g=>g.items.forEach(i=>defaults[i[0]]=i[2]));
@@ -350,9 +420,9 @@ const SHOW=[0,2]; // Package 2 hidden for now; add 1 back to show it
 const pick=c=>SHOW.map((i,k)=>({...c.pk[i],name:(k+1)+". "+P[i].replace(/^\d+\.\s*/,""),num:k+1}));
 const PH=()=>SHOW.map((i,k)=>"Scenario "+(k+1));
 
-["in-assump","in-pkg","in-lc","in-ap"].forEach(id=>$(id).innerHTML="");
-DEF.forEach(g=>{$(g.to).innerHTML+=`<div class="panel"><h3>${g.g}</h3>`+g.items.map(([k,l,,u,s])=>
- `<div class="in"><label for="i-${k}">${l}</label><div class="box"><input id="i-${k}" data-k="${k}" type="number" inputmode="decimal" step="any" min="0"><span class="u">${u}</span></div><small>${s}</small></div>`).join("")+`</div>`});
+["in-assump","in-pkg","in-lc","in-ap","in-hbH","in-hbB"].forEach(id=>$(id).innerHTML="");
+// A group can render in more than one place (the AI packages and Hotel benefit tabs share the hotel inputs); copies stay in sync
+DEF.forEach(g=>[].concat(g.to).forEach((to,n)=>{$(to).innerHTML+=`<div class="panel"><h3>${g.g}</h3>`+g.items.map(([k,l,,u,s])=>{const id=(n?"i"+(n+1):"i")+"-"+k;return `<div class="in"><label for="${id}">${l}</label><div class="box"><input id="${id}" data-k="${k}" type="number" inputmode="decimal" step="any" min="0"><span class="u">${u}</span></div><small>${s}</small></div>`}).join("")+`</div>`}));
 const fill=()=>document.querySelectorAll("input[data-k]").forEach(el=>el.value=S[el.dataset.k]);
 fill();
 
@@ -444,7 +514,7 @@ function renderAP(c){
  const rooms=v("ap_rooms"),cpr=v("ap_cpr"),dur=v("ap_dur"),days=v("ap_days"),miss=Math.min(v("ap_miss"),cpr),share=Math.min(v("ap_share"),100)/100,months=v("ap_months")||1,buf=v("buf")/100;
  const total=rooms*cpr*dur*days,calls=rooms*cpr*days;
  const defs=[
-  ["1. Listening only","Reception answers every call; the AI listens and creates tasks",total,0],
+  ["1. Listening only","Reception answers what it can; the AI listens to answered calls and creates tasks. Missed calls stay missed",rooms*(cpr-miss)*dur*days,0],
   ["2. All AI","The AI answers every call",0,total],
   ["3. Missed calls to AI","Reception answers; only missed calls go to the AI",rooms*(cpr-miss)*dur*days,rooms*miss*dur*days],
   ["4. Guest chooses AI","Guests who choose the AI talk to it; the rest go to reception",total*(1-share),total*share]];
@@ -458,7 +528,7 @@ function renderAP(c){
 // Pricing for the four packages at the margin slider's value
 function priceAP(){
  const {pk,c,months}=window.__ap,m=+$("m").value/100,f=1/(1-m),pct=Math.round(m*100);
- $("mv").textContent=pct+"%";
+ $("mv").textContent=pct+"%";$("m2").value=$("m").value;$("mv2").textContent=pct+"%";
  $("apCards").innerHTML=pk.map(x=>`<div class="card"><div class="big">${r0(x.avg*f)}</div><span>${x.name}: price per month (cost ${r0(x.avg)}, profit ${r0(x.avg*f-x.avg)})</span><small class="d">${x.desc}</small></div>`).join("");
  const max=Math.max(...pk.map(x=>x.avg*f))||1;
  $("bars").innerHTML=pk.map(x=>{const pr=x.avg*f;return `<div class="brow"><span>${x.name}</span><div class="track" role="img" aria-label="${x.name}: cost ${r0(x.avg)}, profit ${r0(pr-x.avg)}"><i style="width:${x.avg/max*100}%;background:var(--cost)"></i><i style="width:${(pr-x.avg)/max*100}%;background:var(--prof)"></i></div><span class="n" style="text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap">${r0(pr)}</span></div>`}).join("");
@@ -495,7 +565,135 @@ function priceAP(){
   row(["Price per room per month",...pk.map(x=>r0(x.avg*f/(window.__ap.rooms||1))),{h:"price per month ÷ rooms"}])+"</tbody>";
  const steps=[30,40,50,60,70];
  $("mSteps").innerHTML=head(["Margin",...H])+"<tbody>"+steps.map(s=>{const g=1/(1-s/100);return row([s+"%",...pk.map(x=>r0(x.avg*g))],pct===s?"k":"")}).join("")+"</tbody>";
+ renderHB();
 }
+// ---- Hotel benefit: what each package earns the hotel, against what it pays, and against hiring staff ----
+function hotelCase(f){
+ const {pk,rooms,days}=window.__ap,v=k=>Math.max(0,+S[k]||0),pc=k=>Math.min(v(k),100)/100;
+ const cpr=v("ap_cpr"),miss=Math.min(v("ap_miss"),cpr),share=pc("ap_share");
+ const calls=rooms*cpr*days,missC=rooms*miss*days,ansC=calls-missC;
+ const sal=v("hb_sal"),hourly=sal/208,ord=pc("hb_ord"),gst=0; /* GST left out for now; restore an hb_gst input to bring it back */
+ const recOne=ord*pc("hb_lost")*v("hb_aov")*pc("hb_om"),errOne=ord*pc("hb_err")*pc("hb_cut")*v("hb_wrong"),upOne=ord*pc("hb_up")*v("hb_add")*pc("hb_om"),timeOne=v("hb_save")/60*hourly;
+ // per package: calls reception answers with an automatic task, staff freed, missed calls recovered, calls with written orders, AI-taken calls
+ const shape=[[ansC,0,0,ansC,0],[0,v("hb_free2"),missC,calls,calls],[ansC,0,missC,calls,missC],[calls*(1-share),v("hb_free4"),missC,calls,calls*share]];
+ const P=pk.map((x,i)=>{const [lc,fr,rc,oc,ac]=shape[i];
+  const b={rec:rc*recOne,staff:fr*sal,err:oc*errOne,up:ac*upOne,time:lc*timeOne};
+  const ben=b.rec+b.staff+b.err+b.up+b.time,cash=ben-b.time,price=x.avg*f,gstC=price*gst,pays=price+gstC,net=ben-pays;
+  const hw=i?v("hb_hw2"):v("hb_hw1"),maxfee=ben/(1+gst);
+  return{name:x.name,cost:x.avg,b,ben,cash,price,gstC,pays,net,cashnet:cash-pays,hw,payback:net>0?hw/net:null,maxfee,maxm:maxfee>x.avg?1-x.avg/maxfee:null,net30:.7*ben-pays}});
+ const hireN=v("hb_hire"),hireCost=hireN*sal,hireRec=missC*recOne;
+ const hire={b:{rec:hireRec,staff:0,err:0,up:0,time:0},ben:hireRec,pays:hireCost,net:hireRec-hireCost};
+ // highest Arista fee that still leaves the hotel as well off as hiring
+ P.forEach(p=>{p.beatHire=Math.max(0,(p.ben-hire.net)/(1+gst))});
+ return{P,hire,hireN,hireCost,calls,missC,gst};
+}
+function renderHB(){
+ if(!window.__ap)return;
+ const m=+$("m").value/100,f=1/(1-m),pct=Math.round(m*100),H=hotelCase(f),P=H.P,hire=H.hire;
+ const sg=n=>(n<0?"−":n>0?"+":"")+r0(Math.abs(n));
+ const hireName=`Hire ${n0(H.hireN)} staff instead`;
+ {const c=window.__ap.c,sal=Math.max(0,+S.hb_sal||0),stt=Math.max(0,+S.stt||0),sar=Math.max(0,+S.sar||0);
+  $("hbRates").innerHTML=
+   `<div class="card"><div class="big">${r2(c.rL)}</div><span>AI listening cost per minute: speech-to-text ${r2(stt)} + task extraction ${r2(c.ext)}</span></div>`+
+   `<div class="card"><div class="big">${r2(c.rSar)}</div><span>AI conversation cost per minute: Sarvam conversation ${r2(sar)} + task extraction ${r2(c.ext)}</span></div>`+
+   `<div class="card"><div class="big">${r2(sal/(208*60))}</div><span>Hiring cost per minute: ${r0(sal)} a month ÷ 12,480 working minutes (26 days × 8 hours × 60)</span></div>`;}
+ const best=P.reduce((a,p)=>p.net>a.net?p:a,P[0]);
+ const beat=P.filter(p=>p.net>hire.net);
+ $("hbVerdict").innerHTML=`At a ${pct}% margin, <b>${best.net>0?best.name+" leaves the hotel "+r0(best.net)+" a month better off":"no package leaves the hotel better off"}</b>. `+
+  `Hiring ${n0(H.hireN)} extra staff (${r0(H.hireCost)} a month) to answer missed calls would leave it ${hire.net>=0?r0(hire.net)+" a month better off":r0(-hire.net)+" a month worse off"}; `+
+  (beat.length?`${beat.map(p=>p.name.split(".")[0]).join(", ").replace(/^/,"Package"+(beat.length>1?"s ":" "))} beat${beat.length>1?"":"s"} that.`:`no package beats that at this margin.`);
+ $("hbCards").innerHTML=P.map(p=>`<div class="card"><div class="big ${p.net>=0?"pos":"neg"}">${sg(p.net)}</div><span>${p.name}: net to the hotel per month (gains ${r0(p.ben)}, pays ${r0(p.pays)})</span></div>`).join("")+
+  `<div class="card"><div class="big ${hire.net>=0?"pos":"neg"}">${sg(hire.net)}</div><span>${hireName}: net per month (recovers ${r0(hire.ben)} of missed orders, costs ${r0(H.hireCost)})</span></div>`;
+ const all=[...P.map(p=>[p.name,p.net,""]),[hireName,hire.net,"hire"]],mx=Math.max(...all.map(a=>Math.abs(a[1])))||1;
+ $("hbBars").innerHTML=all.map(([n,v,c])=>{const w=Math.abs(v)/mx*48;return `<div class="dv ${c}"><span>${n}</span><div class="tr" role="img" aria-label="${n}: ${sg(v)} a month"><div class="zero" style="left:50%"></div><div class="dvb" style="left:${v>=0?50:50-w}%;width:${Math.max(w,.4)}%;background:var(${v>=0?"--or":"--neg"})"></div></div><span class="v ${v>=0?"pos":"neg"}">${sg(v)}</span></div>`}).join("");
+ const cols=[...P,hire],na="–";
+ const tr=(label,fn,cls="",how="")=>`<tr class="${cls}"><td>${label}</td>${cols.map((p,i)=>{const o=fn(p,i);return typeof o==="object"?`<td class="n ${o.c}">${o.t}</td>`:`<td class="n">${o}</td>`}).join("")}<td class="h">${how}</td></tr>`;
+ const sv=n=>({t:sg(n),c:n>=0?"pos":"neg"});
+ const ifP=(fn)=>(p,i)=>i<4?fn(p):na;
+ $("hbTable").innerHTML=`<thead><tr><th>₹ per month</th>${P.map((p,i)=>`<th class="n">Package ${i+1}</th>`).join("")}<th class="n">Hire ${n0(H.hireN)} staff</th><th class="h">How it's calculated</th></tr></thead><tbody>`+
+  grp("What the hotel gains",7)+
+  tr("Missed orders recovered",p=>p.b.rec?r0(p.b.rec):na,"","missed calls × paid-order share × share lost × order value × profit")+
+  tr("Phone staff freed",p=>p.b.staff?r0(p.b.staff):na,"","staff freed × staff cost")+
+  tr("Fewer wrong orders",p=>p.b.err?r0(p.b.err):na,"","orders × error rate × errors removed × cost of a wrong order")+
+  tr("Add-ons sold by the AI",p=>p.b.up?r0(p.b.up):na,"","AI-taken orders × take-up × add-on value × profit")+
+  tr("Reception time saved (not cash)",p=>p.b.time?r0(p.b.time):na,"","answered calls × minutes saved × staff cost per hour")+
+  tr("Total gain",p=>r0(p.ben),"t")+
+  grp(`What the hotel pays at a ${pct}% margin`,7)+
+  tr("Arista's monthly fee",ifP(p=>r0(p.price)),"","Arista's cost ÷ (1 − margin)")+
+  tr("Staff salaries",(p,i)=>i<4?na:r0(H.hireCost),"","extra staff × staff cost")+
+  tr("Total paid",p=>r0(p.pays),"k")+
+  grp("Result",7)+
+  tr("Net per month",p=>sv(p.net),"t","total gain − total paid")+
+  tr("Net per month, cash only",p=>sv(p.cashnet!==undefined?p.cashnet:p.net),"","leaves out reception time saved")+
+  tr("Net per year",p=>sv(p.net*12),"","net per month × 12")+
+  tr("Highest fee the hotel can carry",ifP(p=>r0(p.maxfee)),"k","total gain")+
+  tr("Highest margin the hotel can carry",ifP(p=>p.maxm==null?"Below cost":Math.round(p.maxm*100)+"%"),"","1 − Arista's cost ÷ highest fee")+
+  tr("Highest fee that still beats hiring",ifP(p=>p.beatHire>0?r0(p.beatHire):"None"),"k","leaves the hotel as well off as hiring")+
+  tr("Net if gains are 30% lower",(p,i)=>i<4?sv(p.net30):sv(.7*hire.ben-hire.pays),"","70% of total gain − total paid")+"</tbody>";
+ const steps=[30,40,50,60,70];
+ $("hbSteps").innerHTML=`<thead><tr><th>Margin</th>${P.map((p,i)=>`<th class="n">Package ${i+1}</th>`).join("")}<th class="n">Hire ${n0(H.hireN)} staff</th></tr></thead><tbody>`+
+  steps.map(s=>{const q=hotelCase(1/(1-s/100)).P;return `<tr class="${pct===s?"k":""}"><td>${s}%</td>${q.map(p=>`<td class="n ${p.net>=0?"pos":"neg"}">${sg(p.net)}</td>`).join("")}<td class="n ${hire.net>=0?"pos":"neg"}">${sg(hire.net)}</td></tr>`}).join("")+"</tbody>";
+ renderRisks(H,pct,sg);
+}
+// Risks, with figures taken from the live case. Sorted by likelihood × impact.
+function renderRisks(H,pct,sg){
+ const P=H.P,hire=H.hire,sal=Math.max(0,+S.hb_sal||0),c=window.__ap.c,p3=P[2],p4=P[3],p1=P[0];
+ const aiMin=c.rSar,staffMin=sal/(208*60),share=Math.round(Math.min(+S.ap_share||0,100));
+ const m3=p3.beatHire>p3.cost?Math.round((1-p3.cost/p3.beatHire)*100):null;
+ const extraHire=(H.hireN+1)*sal,extraNet=hire.ben-extraHire;
+ const R=[
+  [P.some(p=>p.net>hire.net)?"Hiring staff could still be cheaper than the AI":"Hiring staff is cheaper than the AI",P.some(p=>p.net>hire.net)?2:3,3,
+   `Hiring ${n0(H.hireN)} people at ${r0(sal)} nets the hotel ${sg(hire.net)} a month. To beat that, Package 3 can charge at most ${p3.beatHire>0?r0(p3.beatHire):"nothing"}${m3!=null?` (a ${m3}% margin)`:", which is below Arista's cost"}.`,
+   "Price against the cost of hiring, not against the benefit. Sell what staff can't do: every call answered at once, day and night, in the guest's language, with a log."],
+  ["AI talking time costs more than staff time",3,3,
+   `A minute the AI answers costs Arista about ${r2(aiMin)} before overheads, against about ${r2(staffMin)} for a minute of a ${r0(sal)}-a-month employee.`,
+   "Use the AI for overflow and nights rather than every call. Negotiate Sarvam volume rates or test cheaper voice models; the rates are inputs on the Fixed Cost tab."],
+  ["Package 1 can't pay for itself in money",p1.maxfee<p1.cost?3:1,2,
+   p1.maxfee<p1.cost?`It gains the hotel ${r0(p1.ben)} a month. The most the hotel can pay is ${r0(p1.maxfee)}, below Arista's cost of ${r0(p1.cost)}, so it loses money even at no margin.`:`It can carry a fee up to ${r0(p1.maxfee)}, against Arista's cost of ${r0(p1.cost)}.`,
+   "Sell it as a short paid pilot that shows the dashboard working, then move the hotel to Package 3 or 4."],
+  ["The case rests on missed orders",2,3,
+   `Missed orders recovered are ${Math.round(p3.ben?p3.b.rec/p3.ben*100:0)}% of Package 3's gain, built on five estimates: missed rate, paid-order share, share lost, order value and profit. If every gain is 30% lower, Package 3 nets ${sg(p3.net30)} a month at ${pct}%.`,
+   "Log two weeks of calls during a pilot and price on the hotel's measured missed-call rate."],
+  ["Freed staff are kept on",2,3,
+   `Package 4 counts ${r0(p4.b.staff)} a month of salary saved. If the hotel keeps that person, Package 4 nets ${sg(p4.net-p4.b.staff)} instead of ${sg(p4.net)}.`,
+   "Agree up front whether staff will be moved or not replaced; show the hotel the cash-only line."],
+  ["Hiring may cost more than assumed",2,2,
+   `${n0(H.hireN)} people can't cover three shifts. If night cover needs one more, hiring costs ${r0(extraHire)} and nets ${sg(extraNet)}, ${Math.max(...P.map(p=>p.net))>extraNet?`and the best package (${sg(Math.max(...P.map(p=>p.net)))}) comes out ahead`:"which narrows the gap to the AI"}.`,
+   "Find out when calls are missed (peaks, nights or both) before comparing with hiring."],
+  ["Fewer calls than assumed",2,2,
+   "Every room is counted as occupied. At 70% occupancy, calls and gains fall about 30%, but Arista's server, setup and maintenance don't.",
+   "Enter calls per room based on occupied rooms, or lower calls per room for quieter hotels."],
+  ["Old phone systems can't forward calls",2,2,
+   `Packages 2 to 4 need the hotel's lines to forward calls to the AI, through ${r0(+S.hb_hw2||0)} of hardware.`,
+   "Do the site survey before quoting; include the gateway in the hotel's quote."],
+  ["Speech accuracy in regional languages and accents",2,2,
+   "Wrong transcripts mean wrong tasks, which eats into the fewer-wrong-orders gain.",
+   "Test with the hotel's own recorded calls; reception can correct tasks on the dashboard."],
+  ["Guests don't take to the AI",2,2,
+   `Package 4 assumes ${share}% of guests choose the AI. Fewer means smaller add-on and staff gains.`,
+   "Let guests choose; any call can go to reception with one word."],
+  ["Internet or phone-line outage",1,3,
+   "Calls the AI should answer would ring out.",
+   "Fall back to reception automatically; put the recorder and gateway on the UPS."],
+  ["Guest data and call recordings",1,3,
+   "Recordings and transcripts are personal data under India's DPDP Act.",
+   "Play a consent message, keep data in India and set a fixed retention period."],
+  ["AI vendor prices change",1,2,
+   "Sarvam and language-model rates can rise (or fall); they make up most of Arista's cost for Packages 2 to 4.",
+   "Link the fee to these rates in the contract; review prices every six months."]];
+ const lv=["","Low","Medium","High"];
+ R.sort((a,b)=>b[1]*b[2]-a[1]*a[2]||b[2]-a[2]);
+ $("hbRisk").innerHTML=`<thead><tr><th>Risk</th><th>Likelihood</th><th>Impact</th><th>What to do</th></tr></thead><tbody>`+
+  R.map(([t,l,i,why,act])=>`<tr><td>${t}<br><span style="font-weight:300;color:var(--ink2)">${why}</span></td><td><span class="pill ${lv[l]}">${lv[l]}</span></td><td><span class="pill ${lv[i]}">${lv[i]}</span></td><td>${act}</td></tr>`).join("")+"</tbody>";
+}
+const HB_SOFT=[
+ ["Every call answered, day and night","No phone ringing out at 2 am or during the check-in rush. Packages 2 to 4 answer several calls at once."],
+ ["The guest's own language","The AI understands and answers in Hindi, English and regional languages, which a single night auditor often can't."],
+ ["A manager's view of the front desk","Every request is logged with its time and owner. Owners see peak hours, slow departments and repeat complaints without asking."],
+ ["Less dependence on one receptionist","With high staff turnover, new staff start with a working system. Requests don't leave with the person who took them."],
+ ["A record for disputes","A transcript settles \"I ordered two, not one\" and protects staff. Kept with guest consent under India's data-protection rules."],
+ ["Better reviews, higher room rates","Faster, correct room service is what guests write about. Cornell research links a 1-point rise on a 5-point review scale to 11.2% higher room rates at the same occupancy."]];
+$("hbSoft").innerHTML=HB_SOFT.map(([h,t])=>`<div><b>${h}</b><p>${t}</p></div>`).join("");
 // ---- Cost maps: average monthly lifecycle cost across hotel sizes and call patterns ----
 const ROOMS=[50,100,150,200,250],CALLS=[1,2,3,4,5],MISS=[0,1,2,3];
 const costAt=(rooms,cpr,miss)=>{const keep=S;S={...keep,rooms,cpr,miss};const c=calc();S=keep;return{s1:c.pk[0].avg,s2:c.pk[2].avg}};
@@ -611,11 +809,11 @@ const hideTip=()=>{tipPt=null;const t=$("s3dTip");t.classList.remove("on");t.sty
 const prevFig=new Map();
 const markChanged=()=>{document.querySelectorAll(".card .big, tr.t td.n, .brow .n").forEach((el,i)=>{const k=(el.closest("[id]")||{}).id+"|"+i,t=el.textContent;if(prevFig.has(k)&&prevFig.get(k)!==t){el.classList.remove("upd");void el.offsetWidth;el.classList.add("upd")}prevFig.set(k,t)})};
 document.addEventListener("input",()=>requestAnimationFrame(markChanged));
-document.addEventListener("input",e=>{const el=e.target;if(!el.dataset.k)return;S[el.dataset.k]=el.value===""?0:+el.value;try{localStorage.setItem(KEY,JSON.stringify(S));$("saved").textContent="Saved in this browser"}catch(err){}render()});
+document.addEventListener("input",e=>{const el=e.target;if(!el.dataset.k)return;S[el.dataset.k]=el.value===""?0:+el.value;document.querySelectorAll(`input[data-k="${el.dataset.k}"]`).forEach(o=>{if(o!==el)o.value=el.value});try{localStorage.setItem(KEY,JSON.stringify(S));$("saved").textContent="Saved in this browser"}catch(err){}render()});
 $("reset").addEventListener("click",()=>{S={...defaults};try{localStorage.removeItem(KEY)}catch(e){}$("saved").textContent="Agreed values restored";fill();render()});
-$("m").addEventListener("input",()=>priceAP());
+$("m").addEventListener("input",()=>priceAP());$("m2").addEventListener("input",()=>{$("m").value=$("m2").value;priceAP()});
 
-const views=["assumptions","ai-cost","lifecycle","ai-packages","cost-maps"];
+const views=["assumptions","ai-cost","lifecycle","ai-packages","hotel-benefit","cost-maps"];
 const show=()=>{const h0=location.hash.slice(1),h=h0==="margin"?"ai-packages":h0,v=views.includes(h)?h:"assumptions"; /* old #margin links open the merged tab */views.forEach(x=>$(x).hidden=x!==v);document.querySelectorAll("#tabs a").forEach(a=>a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"))};
 window.addEventListener("hashchange",show);
 show();render();markChanged();
